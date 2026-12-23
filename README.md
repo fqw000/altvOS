@@ -30,6 +30,31 @@ altvOS replaces the home screen on your TV or streaming device. You keep Android
 
 altvOS is a native Android app with a user interface built using Rust and Slint.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" alt="Home screen"></a><br>Home screen</td>
+    <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="App grid"></a><br>App grid</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/control-center.png"><img src="docs/screenshots/control-center.png" alt="Control Center"></a><br>Control Center</td>
+    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Do Not Disturb"></a><br>Do Not Disturb</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" alt="Audio"></a><br>Audio</td>
+    <td align="center" width="50%"><a href="docs/screenshots/sleep-timer.png"><img src="docs/screenshots/sleep-timer.png" alt="Sleep timer"></a><br>Sleep timer</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" alt="Settings"></a><br>Settings</td>
+    <td align="center" width="50%"><a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Appearance"></a><br>Appearance</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/wallpaper.png"><img src="docs/screenshots/wallpaper.png" alt="Wallpaper"></a><br>Wallpaper</td>
+    <td align="center" width="50%"><a href="docs/screenshots/screen-timeout.png"><img src="docs/screenshots/screen-timeout.png" alt="Screen timeout"></a><br>Screen timeout</td>
+  </tr>
+</table>
+
 ## Download and install
 
 **Requirements:** Android TV 8.0 (API 26) or later. Support for individual devices and firmware may vary.

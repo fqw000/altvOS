@@ -30,6 +30,31 @@ altvOS меняет главный экран телевизора или при
 
 altvOS — нативное приложение для Android с интерфейсом на Rust и Slint.
 
+## Скриншоты
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" alt="Главный экран"></a><br>Главный экран</td>
+    <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="Сетка приложений"></a><br>Сетка приложений</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/control-center.png"><img src="docs/screenshots/control-center.png" alt="Центр управления"></a><br>Центр управления</td>
+    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Не беспокоить"></a><br>Не беспокоить</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" alt="Аудио"></a><br>Аудио</td>
+    <td align="center" width="50%"><a href="docs/screenshots/sleep-timer.png"><img src="docs/screenshots/sleep-timer.png" alt="Таймер сна"></a><br>Таймер сна</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" alt="Настройки"></a><br>Настройки</td>
+    <td align="center" width="50%"><a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Оформление"></a><br>Оформление</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/wallpaper.png"><img src="docs/screenshots/wallpaper.png" alt="Обои"></a><br>Обои</td>
+    <td align="center" width="50%"><a href="docs/screenshots/screen-timeout.png"><img src="docs/screenshots/screen-timeout.png" alt="Отключение экрана"></a><br>Отключение экрана</td>
+  </tr>
+</table>
+
 ## Скачать и установить
 
 **Требования:** Android TV 8.0 (API 26) или новее. Совместимость с конкретной моделью и прошивкой может отличаться.
