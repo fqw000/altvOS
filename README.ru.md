@@ -38,7 +38,7 @@ altvOS — нативное приложение для Android с интерф�
     <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="Сетка приложений"></a><br>Сетка приложений</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/control-center.png"><img src="docs/screenshots/control-center.png" alt="Центр управления"></a><br>Центр управления</td>
+    <td align="center" width="50%"><a href="docs/screenshots/quick-controls.png"><img src="docs/screenshots/quick-controls.png" alt="Центр управления"></a><br>Центр управления</td>
     <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Не беспокоить"></a><br>Не беспокоить</td>
   </tr>
   <tr>

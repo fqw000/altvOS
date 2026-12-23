@@ -38,7 +38,7 @@ altvOS is a native Android app with a user interface built using Rust and Slint.
     <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="App grid"></a><br>App grid</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/control-center.png"><img src="docs/screenshots/control-center.png" alt="Control Center"></a><br>Control Center</td>
+    <td align="center" width="50%"><a href="docs/screenshots/quick-controls.png"><img src="docs/screenshots/quick-controls.png" alt="Control Center"></a><br>Control Center</td>
     <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Do Not Disturb"></a><br>Do Not Disturb</td>
   </tr>
   <tr>
