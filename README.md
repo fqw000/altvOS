@@ -32,18 +32,16 @@ altvOS is a native Android app with a user interface built using Rust and Slint.
 
 ## Screenshots
 
+<a href="docs/screenshots/home.png"><img width="100%" src="docs/screenshots/home.png" alt="Home screen"></a>
+
 <table>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" alt="Home screen"></a><br>Home screen</td>
     <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="App grid"></a><br>App grid</td>
-  </tr>
-  <tr>
     <td align="center" width="50%"><a href="docs/screenshots/quick-controls.png"><img src="docs/screenshots/quick-controls.png" alt="Control Center"></a><br>Control Center</td>
-    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Do Not Disturb"></a><br>Do Not Disturb</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" alt="Audio"></a><br>Audio</td>
-    <td align="center" width="50%"><a href="docs/screenshots/sleep-timer.png"><img src="docs/screenshots/sleep-timer.png" alt="Sleep timer"></a><br>Sleep timer</td>
+    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Do Not Disturb"></a><br>Do Not Disturb</td>
+    <td align="center" width="50%"><a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" alt="Setup assistant"></a><br>Setup assistant</td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" alt="Settings"></a><br>Settings</td>

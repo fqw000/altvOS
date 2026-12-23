@@ -32,18 +32,16 @@ altvOS — нативное приложение для Android с интерф�
 
 ## Скриншоты
 
+<a href="docs/screenshots/home.png"><img width="100%" src="docs/screenshots/home.png" alt="Главный экран"></a>
+
 <table>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" alt="Главный экран"></a><br>Главный экран</td>
     <td align="center" width="50%"><a href="docs/screenshots/apps.png"><img src="docs/screenshots/apps.png" alt="Сетка приложений"></a><br>Сетка приложений</td>
-  </tr>
-  <tr>
     <td align="center" width="50%"><a href="docs/screenshots/quick-controls.png"><img src="docs/screenshots/quick-controls.png" alt="Центр управления"></a><br>Центр управления</td>
-    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Не беспокоить"></a><br>Не беспокоить</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/audio.png"><img src="docs/screenshots/audio.png" alt="Аудио"></a><br>Аудио</td>
-    <td align="center" width="50%"><a href="docs/screenshots/sleep-timer.png"><img src="docs/screenshots/sleep-timer.png" alt="Таймер сна"></a><br>Таймер сна</td>
+    <td align="center" width="50%"><a href="docs/screenshots/do-not-disturb.png"><img src="docs/screenshots/do-not-disturb.png" alt="Не беспокоить"></a><br>Не беспокоить</td>
+    <td align="center" width="50%"><a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" alt="Мастер первоначальной настройки"></a><br>Мастер первоначальной настройки</td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" alt="Настройки"></a><br>Настройки</td>
