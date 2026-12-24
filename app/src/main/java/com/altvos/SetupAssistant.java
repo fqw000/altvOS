@@ -29,9 +29,7 @@ final class SetupAssistant extends SetupFlow {
 
     void action(int command) {
         if (host.isFinishing() || host.isDestroyed()) return;
-        if (command == REOPEN) host.updates.pause();
         advance(command);
-        if (state == CLOSED) host.updates.resume();
     }
 
     private boolean granted(String permission) {
@@ -62,7 +60,6 @@ final class SetupAssistant extends SetupFlow {
                 case QUIET: return host.getSystemService(NotificationManager.class)
                         .isNotificationPolicyAccessGranted();
                 case POWER: return PowerMenuService.ready();
-                case UPDATE: return ApiCompat.canInstall(host);
                 case HOME: return home();
             }
         } catch (RuntimeException unavailable) {
@@ -98,9 +95,6 @@ final class SetupAssistant extends SetupFlow {
                 break;
             case POWER:
                 host.startActivityForResult(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), REQUEST);
-                break;
-            case UPDATE:
-                host.startActivityForResult(ApiCompat.installPermissionSettings(host), REQUEST);
                 break;
             case HOME:
                 if (Build.VERSION.SDK_INT >= 29) {

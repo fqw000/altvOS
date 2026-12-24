@@ -60,6 +60,7 @@ impl Android {
         ui.set_enable_zoom(flags & 4 != 0);
         ui.set_enable_clock(flags & 8 != 0);
         ui.set_enable_youtube(flags & 16 != 0);
+        ui.set_enable_weather(flags & 128 != 0);
     }
 }
 

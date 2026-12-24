@@ -46,6 +46,7 @@ final class DeviceSettings {
     private final AudioManager audio;
     private final ArrayList<Row> rows = new ArrayList<>();
     private static final String VENDOR = "com.slimbox.tv.settings";
+    private static final String MITV = "com.xiaomi.mitv.settings";
     private static final String[] FLAGS = {"shelf", "glass", "zoom", "clock", "youtube"};
 
     DeviceSettings(LauncherActivity host) {
@@ -59,7 +60,8 @@ final class DeviceSettings {
         for (int i = 0; i < FLAGS.length; i++) {
             if (prefs.getBoolean(FLAGS[i], true)) bits |= 1 << i;
         }
-        return bits | (host.walls.enabled() ? 32 : 0) | (host.walls.value("dim") << 6);
+        return bits | (host.walls.enabled() ? 32 : 0) | (host.walls.value("dim") << 6)
+                | (prefs.getBoolean("weather", true) ? 128 : 0);
     }
 
     private static String on(boolean value) { return value ? "开" : "关"; }
@@ -298,6 +300,7 @@ final class DeviceSettings {
                 toggle("玻璃质感 Dock 栏", "glass");
                 toggle("放大磁贴", "zoom");
                 toggle("主屏幕时钟", "clock");
+                toggle("显示天气", "weather");
                 add("来自 Android 个人资料的照片", on(prefs.getBoolean("photo", false)
                         && host.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED), "toggle:photo");
                 system("altvOS 权限", "app:" + host.getPackageName());
@@ -357,8 +360,6 @@ final class DeviceSettings {
             case "system":
                 page("关于本机", "about");
                 add("初始设置向导", "altvOS", "setup");
-                add("检查更新", "altvOS", "update");
-                add("自动检查 altvOS 更新", on(UpdateJob.enabled(host)), "toggle:autoUpdates");
                 system("系统更新", "android.settings.SYSTEM_UPDATE_SETTINGS");
                 system("安全", Settings.ACTION_SECURITY_SETTINGS);
                 system("SlimBOX 设置", "vendor");
@@ -379,14 +380,29 @@ final class DeviceSettings {
         return rows.toArray(new Row[0]);
     }
 
+    private boolean mitv() {
+        try {
+            host.getPackageManager().getPackageInfo(MITV, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException absent) { return false; }
+    }
+
     boolean apply(String action, int direction) {
         try {
             if (action.startsWith("wall:")) return host.walls.apply(action.substring(5), direction);
-            if (action.equals("update")) {
-                host.runOnUiThread(host.updates::check);
-            } else if (action.equals("toggle:autoUpdates")) {
-                UpdateJob.setEnabled(host, !UpdateJob.enabled(host));
-            } else if (action.startsWith("toggle:")) {
+            if (action.startsWith("mitv:") && mitv()) {
+                String activity = action.equals("mitv:adb") ? ".entry.SecurityActivity" : ".entry.MainActivity";
+                host.startActivity(new Intent().setClassName(MITV, MITV + activity)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            }
+            if (action.equals(Settings.ACTION_SOUND_SETTINGS) && mitv()) {
+                // AOSP com.android.settings crashes on MiTV4A (SeekBar NPE);
+                // MiTV settings exposes its sound popup via broadcast.
+                host.sendBroadcast(new Intent("com.xiaomi.mitv.settings.sound_settings").setPackage(MITV));
+                return true;
+            }
+            if (action.startsWith("toggle:")) {
                 String key = action.substring(7);
                 if (key.equals("photo")) {
                     boolean granted = host.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)

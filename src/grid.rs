@@ -98,14 +98,14 @@ fn move_between_rows_and_cancel() {
 }
 
 pub(crate) fn panel_move(current: i32, dx: i32, dy: i32) -> i32 {
-    // Left, right, up and down. The last row opens the hidden apps list.
-    const LINKS: [[i32; 4]; 13] = [
-        [0, 1, 0, 3],
-        [0, 2, 1, 4],
+    // Left, right, up and down. Top row: 主页(0) ADB(13) 小米设置(14) 设置(1) 用户(2).
+    const LINKS: [[i32; 4]; 15] = [
+        [0, 13, 0, 3],
+        [14, 2, 1, 4],
         [1, 2, 2, 4],
         [3, 4, 0, 6],
         [3, 4, 1, 5],
-        [3, 5, 4, 7],
+        [3, 5, 2, 7],
         [6, 7, 3, 8],
         [6, 7, 5, 10],
         [8, 9, 6, 12],
@@ -113,6 +113,8 @@ pub(crate) fn panel_move(current: i32, dx: i32, dy: i32) -> i32 {
         [9, 11, 7, 12],
         [10, 11, 7, 12],
         [12, 12, 8, 12],
+        [0, 14, 13, 4],
+        [13, 1, 14, 4],
     ];
     let direction = match (dx, dy) {
         (-1, 0) => 0,
@@ -137,5 +139,5 @@ fn all_controls_reachable() {
         }
         i += 1;
     }
-    assert_eq!(seen.len(), 13);
+    assert_eq!(seen.len(), 15);
 }

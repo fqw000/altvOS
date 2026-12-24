@@ -47,10 +47,6 @@ jobs:
           rustup default stable
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
           cargo install cargo-ndk --version 4.1.2 --locked
-      - name: Test update policy
-        run: |
-          javac -d "$RUNNER_TEMP" app/src/main/java/com/altvos/Progress.java app/src/main/java/com/altvos/UpdatePolicy.java scripts/UpdatePolicyTest.java
-          java -ea -cp "$RUNNER_TEMP" com.altvos.UpdatePolicyTest
       - name: Test wallpaper policy
         run: |
           javac -d "$RUNNER_TEMP" app/src/main/java/com/altvos/WallpaperPolicy.java scripts/WallpaperPolicyTest.java

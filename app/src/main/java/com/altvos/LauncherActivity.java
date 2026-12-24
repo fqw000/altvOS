@@ -36,7 +36,6 @@ public final class LauncherActivity extends NativeActivity {
         return setup.state;
     }
 
-    final UpdateCenter updates = new UpdateCenter(this);
     Wallpapers walls;
     public int wallpaperFrame(int current, int w, int h, int art, int soft) {
         return walls.frame(current, w, h, art, soft);
@@ -71,7 +70,6 @@ public final class LauncherActivity extends NativeActivity {
         super.onActivityResult(request, result, data);
         if (request == Wallpapers.PICK && result == RESULT_OK && data != null) walls.result(data);
         if (request == SetupAssistant.REQUEST) setup.result();
-        updates.result(request, result);
         if (request == QuickControls.ADD) quick.result(result, data);
     }
     public boolean settingsApply(String action, int direction) { return action.startsWith("q:") ? quick.apply(action.substring(2)) : settings().apply(action, direction); }
@@ -219,6 +217,10 @@ public final class LauncherActivity extends NativeActivity {
         return new java.text.SimpleDateFormat("d MMMM", java.util.Locale.getDefault()).format(new Date());
     }
 
+    public String weatherText() { return Weather.text(); }
+    public int weatherKind() { return Weather.kind(); }
+    public boolean weatherDay() { return Weather.day(); }
+
     public String connection() {
         ConnectivityManager manager = getSystemService(ConnectivityManager.class);
         NetworkCapabilities caps = manager.getNetworkCapabilities(manager.getActiveNetwork());
@@ -250,6 +252,8 @@ public final class LauncherActivity extends NativeActivity {
                 case 4: return settings().apply(Settings.ACTION_WIFI_SETTINGS, 0);
                 case 5: return settings().apply("android.settings.ZEN_MODE_SETTINGS", 0);
                 case 6: return settings().apply(Settings.ACTION_SOUND_SETTINGS, 0);
+                case 13: return settings().apply("mitv:adb", 0);
+                case 14: return settings().apply("mitv:settings", 0);
                 case 8: return settings().apply(Settings.ACTION_BLUETOOTH_SETTINGS, 0);
                 case 9: return settings().apply(Settings.ACTION_ACCESSIBILITY_SETTINGS, 0);
                 case 10: return settings().apply(hasParentalControls() ?
@@ -345,12 +349,12 @@ public final class LauncherActivity extends NativeActivity {
         return preview.frame(id,path,sound,hold,transform);
     }
     public void stopPreview() { preview.stop(); }
-    @Override protected void onPause() { walls.pause(true); updates.pause(); preview.pause(true); super.onPause(); }
+    @Override protected void onPause() { walls.pause(true); Weather.pause(); preview.pause(true); super.onPause(); }
     @Override protected void onResume() {
         walls.pause(false);
         super.onResume();
         preview.pause(false);
-        if (setup.state == SetupFlow.CLOSED) updates.resume();
+        Weather.resume(this);
     }
 
     @Override protected void onStop() {
@@ -365,7 +369,6 @@ public final class LauncherActivity extends NativeActivity {
 
     @Override protected void onDestroy() {
         walls.close();
-        updates.destroy();
         preview.destroy();
         unregisterReceiver(sleepReceiver);
         shelf.close();

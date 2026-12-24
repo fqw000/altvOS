@@ -20,7 +20,7 @@ abstract class SetupFlow {
     }
 
     private void show(int next) {
-        while (next >= WIFI && next <= HOME && complete(next)) next++;
+        while (next >= WIFI && next <= HOME && (next == UPDATE || complete(next))) next++;
         page = next;
         save(page, false);
         state = page;

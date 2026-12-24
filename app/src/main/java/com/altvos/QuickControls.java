@@ -239,7 +239,8 @@ final class QuickControls {
         }
         if (!panel) add("刷新列表", "", "q:scan");
         ArrayList<ScanResult> scans = new ArrayList<>(wifi.getScanResults());
-        scans.sort((a,b) -> Integer.compare(b.level,a.level));
+        // ArrayList.sort(Comparator) requires API 24; Collections.sort works on API 23.
+        java.util.Collections.sort(scans, (a,b) -> Integer.compare(b.level,a.level));
         HashSet<String> seen = new HashSet<>();
         for (ScanResult scan : scans) {
             String ssid = scan.SSID;

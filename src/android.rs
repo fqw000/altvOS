@@ -381,6 +381,20 @@ struct State {
 }
 
 impl State {
+    fn sync_weather(&self, ui: &Launcher) {
+        let text = self.android.caption("weatherText").unwrap_or_default();
+        if ui.get_weather() != text.as_str() {
+            ui.set_weather(text.into());
+        }
+        let kind = self
+            .android
+            .call(|env, a| env.call_method(a, "weatherKind", "()I", &[])?.i())
+            .unwrap_or(-1);
+        if ui.get_weather_kind() != kind {
+            ui.set_weather_kind(kind);
+        }
+    }
+
     fn refresh(&mut self, ui: &Launcher) {
         self.cancel(ui);
         ui.invoke_close_menus();
@@ -434,6 +448,7 @@ impl State {
             }
         }
         ui.set_clock(self.android.caption("clockText").unwrap_or_default().into());
+        self.sync_weather(ui);
 
         // A permission dialog can pause and resume the activity without a Stop.
         self.sync_focus_inner(ui, true);
@@ -1218,6 +1233,18 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                     s.sync_focus(&ui);
                 } else if i == 1 {
                     s.open_settings(&ui);
+                } else if i == 13 || i == 14 {
+                    let action = if i == 13 { "mitv:adb" } else { "mitv:settings" };
+                    let _ = s.android.call(|env, a| {
+                        let action = env.new_string(action)?;
+                        env.call_method(
+                            a,
+                            "settingsApply",
+                            "(Ljava/lang/String;I)Z",
+                            &[JValue::Object(&action), JValue::Int(0)],
+                        )?
+                        .z()
+                    });
                 } else if (2..=11).contains(&i) {
                     ui.set_panel(i);
                     if ui.get_optics_ready() && i == 4 {
@@ -1313,6 +1340,7 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                     s.sync_focus_inner(&ui, true);
                 }
                 drop(s);
+                state.borrow().sync_weather(&ui);
                 if let Ok(time) = state.borrow().android.caption("clockText") {
                     if ui.get_clock() != time.as_str() {
                         ui.set_clock(time.into());
