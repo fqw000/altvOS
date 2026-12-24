@@ -1,0 +1,11 @@
+[toolchain]
+# rustc 1.101.0 added a static mallopt reference to the Android std build,
+# which breaks dlopen on Android 6.0 / API 23 (mallopt was added in API 26).
+# Pin to the last verified toolchain for the API 23 port.
+channel = "1.100.1"
+targets = [
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "i686-linux-android",
+    "x86_64-linux-android",
+]
