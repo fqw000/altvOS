@@ -109,6 +109,7 @@ export component Launcher inherits Window {
     in property <string> today;
     in property <string> weather;
     in property <int> weather-kind: -1;
+    in property <bool> weather-day: true;
     in property <bool> enable-weather: true;
     in property <image> avatar;
     in property <bool> parental;
@@ -812,10 +813,12 @@ export component Launcher inherits Window {
         width:max(root.unit*2.4, weather-text.preferred-width + root.unit*0.42);
         opacity:0.36 + root.entrance*0.64;
         if root.weather-kind >= 0: WeatherGlyph {
-            kind:root.weather-kind;day:root.enable-weather;
+            kind:root.weather-kind;day:root.weather-day;
             x:0px;y:(parent.height - self.height)/2;
             width:parent.height*0.62;height:self.width;
-            stroke:root.profile-focused ? #202425 : #ffffffd9;
+            // Weather sits on the wallpaper, not on the clock capsule, so it stays light
+            // even when the capsule switches to a white focused background.
+            stroke:#ffffffd9;
         }
         weather-text := Text {
             text:root.weather;
@@ -823,7 +826,7 @@ export component Launcher inherits Window {
             y:0px;height:parent.height;
             width:parent.width - self.x;
             font-size:parent.height*0.34;font-weight:500;
-            color:root.profile-focused ? #202425 : #ffffffd9;
+            color:#ffffffd9;
             vertical-alignment:center;overflow:elide;
         }
     }

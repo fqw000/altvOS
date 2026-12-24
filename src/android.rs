@@ -393,6 +393,13 @@ impl State {
         if ui.get_weather_kind() != kind {
             ui.set_weather_kind(kind);
         }
+        let day = self
+            .android
+            .call(|env, a| env.call_method(a, "weatherDay", "()Z", &[])?.z())
+            .unwrap_or(true);
+        if ui.get_weather_day() != day {
+            ui.set_weather_day(day);
+        }
     }
 
     fn refresh(&mut self, ui: &Launcher) {
