@@ -4,7 +4,7 @@ plugins {
 
 val allApks = providers.gradleProperty("allApks").orNull == "true"
 val androidAbis = if (!allApks) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-val minimumAndroidApi = 26
+val minimumAndroidApi = 23
 val compileAndroidApi = 35
 val androidNdkVersion = "27.3.13750724"
 val rustLibraries = layout.buildDirectory.dir("generated/rustJniLibs/$allApks")

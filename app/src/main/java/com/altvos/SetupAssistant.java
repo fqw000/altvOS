@@ -2,7 +2,6 @@ package com.altvos;
 
 import android.Manifest;
 import android.app.NotificationManager;
-import android.app.role.RoleManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -40,11 +39,7 @@ final class SetupAssistant extends SetupFlow {
     }
 
     private boolean home() {
-        if (Build.VERSION.SDK_INT >= 29) {
-            RoleManager roles = host.getSystemService(RoleManager.class);
-            if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_HOME))
-                return roles.isRoleHeld(RoleManager.ROLE_HOME);
-        }
+        if (Build.VERSION.SDK_INT >= 29 && HomeRole.isAvailable(host)) return HomeRole.isHome(host);
         ResolveInfo current = host.getPackageManager().resolveActivity(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
                 PackageManager.MATCH_DEFAULT_ONLY);
@@ -67,7 +62,7 @@ final class SetupAssistant extends SetupFlow {
                 case QUIET: return host.getSystemService(NotificationManager.class)
                         .isNotificationPolicyAccessGranted();
                 case POWER: return PowerMenuService.ready();
-                case UPDATE: return host.getPackageManager().canRequestPackageInstalls();
+                case UPDATE: return ApiCompat.canInstall(host);
                 case HOME: return home();
             }
         } catch (RuntimeException unavailable) {
@@ -105,25 +100,35 @@ final class SetupAssistant extends SetupFlow {
                 host.startActivityForResult(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), REQUEST);
                 break;
             case UPDATE:
-                host.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, app), REQUEST);
+                host.startActivityForResult(ApiCompat.installPermissionSettings(host), REQUEST);
                 break;
             case HOME:
                 if (Build.VERSION.SDK_INT >= 29) {
                     try {
-                        RoleManager roles = host.getSystemService(RoleManager.class);
-                        if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                            host.startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), REQUEST);
+                        Intent role = HomeRole.requestIntent(host);
+                        if (role != null) {
+                            host.startActivityForResult(role, REQUEST);
                             return;
                         }
                     } catch (RuntimeException unavailable) {
                         // Fall back to the system HOME picker.
                     }
                 }
-                try {
-                    host.startActivityForResult(new Intent(Settings.ACTION_HOME_SETTINGS), REQUEST);
-                } catch (RuntimeException unavailable) {
-                    host.startActivityForResult(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), REQUEST);
+                if (Build.VERSION.SDK_INT >= 24) {
+                    try {
+                        host.startActivityForResult(new Intent(ApiCompat.ACTION_HOME_SETTINGS), REQUEST);
+                        break;
+                    } catch (RuntimeException unavailable) {
+                        // Fall back to default apps.
+                    }
+                    try {
+                        host.startActivityForResult(new Intent(ApiCompat.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), REQUEST);
+                        break;
+                    } catch (RuntimeException unavailable) {
+                        // Fall back to the applications list.
+                    }
                 }
+                host.startActivityForResult(new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS), REQUEST);
                 break;
         }
     }

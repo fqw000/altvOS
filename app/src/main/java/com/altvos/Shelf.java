@@ -2,7 +2,9 @@ package com.altvos;
 
 import android.content.ComponentName;
 import android.util.AtomicFile;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -15,6 +17,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.tv.TvContract;
 import android.net.Uri;
+import android.os.Build;
 import android.os.CancellationSignal;
 import android.util.LruCache;
 import java.io.InputStream;
@@ -110,8 +113,8 @@ final class Shelf {
     private Future<?> scheduled;
     private CancellationSignal current;
     private Card[] result;
-    private static final int LIMIT = 4;
-    private static final String[] COLUMNS = {"package_name", "title", "intent_uri",
+    static final int LIMIT = 4;
+    static final String[] COLUMNS = {"package_name", "title", "intent_uri",
             "poster_art_uri", "thumbnail_uri", "season_display_number", "episode_display_number",
             "duration_millis", "last_playback_position_millis", "preview_video_uri"};
     private final LruCache<String, byte[]> cache = new LruCache<String, byte[]>(2 * 1024 * 1024) {
@@ -233,7 +236,7 @@ final class Shelf {
         });
     }
 
-    private String channel(ContentResolver resolver, long id, String pkg, CancellationSignal signal) {
+    String channel(ContentResolver resolver, long id, String pkg, CancellationSignal signal) {
         try (Cursor row = resolver.query(TvContract.buildChannelUri(id),
                 new String[]{"package_name","display_name"},null,null,null,signal)) {
             if (row!=null && row.moveToFirst() && pkg.equals(row.getString(0)) && !row.isNull(1))
@@ -243,45 +246,9 @@ final class Shelf {
     }
 
     private Card[] query(ContentResolver resolver, String pkg, CancellationSignal signal) {
-            boolean failed = false;
-            ArrayList<Card> cards = new ArrayList<>();
-
-            HashSet<String> links = new HashSet<>();
-            for (Uri table : new Uri[]{TvContract.WatchNextPrograms.CONTENT_URI,
-                                      TvContract.PreviewPrograms.CONTENT_URI}) {
-                if (signal.isCanceled()) return null;
-                boolean next = table.equals(TvContract.WatchNextPrograms.CONTENT_URI);
-                String[] columns = Arrays.copyOf(COLUMNS, COLUMNS.length + 1);
-                columns[COLUMNS.length] = next ? "watch_next_type" : "channel_id";
-                java.util.HashMap<Long,String> labels = new java.util.HashMap<>();
-                int end = cards.size() + LIMIT;
-                Uri source = table.buildUpon().appendQueryParameter("package", pkg).build();
-                try (Cursor rows = resolver.query(source, columns, null, null,
-                        next ? "last_engagement_time_utc_millis DESC" : null, signal)) {
-                    while (rows != null && cards.size() < end && rows.moveToNext()) {
-                        if (signal.isCanceled()) return null;
-                        if (!pkg.equals(rows.getString(0)) || rows.isNull(1) || rows.isNull(2)) continue;
-                        if (next && (rows.isNull(COLUMNS.length) || rows.getInt(COLUMNS.length) !=
-                                TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)) continue;
-                        try {
-                            String encoded = rows.getString(2);
-                            Intent view = cardIntent(encoded, pkg);
-                            if (view == null || !links.add(encoded)) continue;
-                            Card card = new Card(rows, encoded, next);
-                            if (!next && !rows.isNull(COLUMNS.length)) {
-                                long id = rows.getLong(COLUMNS.length);
-                                card.section = labels.computeIfAbsent(id, key -> channel(resolver,key,pkg,signal));
-                            }
-                            cards.add(card);
-                        } catch (java.net.URISyntaxException ignored) { }
-                    }
-                } catch (RuntimeException unavailable) {
-                    failed = true;
-                    if (!signal.isCanceled()) android.util.Log.w("altvOS", "TV provider " +
-                            table.getLastPathSegment() + ": " + unavailable.getClass().getSimpleName());
-                }
-            }
-            return failed && cards.isEmpty() ? null : cards.toArray(new Card[0]);
+        // Watch Next / Preview Programs tables and their columns arrived in API 26.
+        return Build.VERSION.SDK_INT >= 26
+                ? ShelfModern.query(this, resolver, pkg, signal) : new Card[0];
     }
 
     private static void recycle(Card[] cards) {
@@ -317,8 +284,8 @@ final class Shelf {
             }
             synchronized (this) {
                 if (signal.isCanceled()) return;
-                if (local && Arrays.stream(cards).anyMatch(c -> c.pixels == null)) {
-                    for (Card c : cards) c.refreshing = true;
+                if (local) {
+                    for (Card c : cards) if (c.pixels == null) c.refreshing = true;
                 }
                 recycle(result);
                 result = cards;
@@ -356,10 +323,19 @@ final class Shelf {
                 java.nio.charset.StandardCharsets.UTF_8)) + ".art");
     }
 
+    private static byte[] read(File f) throws IOException {
+        try (FileInputStream in = new FileInputStream(f)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int count; (count = in.read(buffer)) != -1;) out.write(buffer, 0, count);
+            return out.toByteArray();
+        }
+    }
+
     private byte[] cached(String path) {
         File f = disk(path);
         if (!f.isFile() || f.length()>2097152 || System.currentTimeMillis()-f.lastModified()>MAX_AGE) return null;
-        try { return java.nio.file.Files.readAllBytes(f.toPath()); }
+        try { return read(f); }
         catch (IOException missing) { return null; }
     }
 
@@ -370,10 +346,10 @@ final class Shelf {
     private void storeFile(String path, byte[] bytes) {
         File f = disk(path);
         try {
-            java.nio.file.Files.write(f.toPath(),bytes);
+            try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
             File[] files = directory.listFiles((dir,name) -> name.endsWith(".art"));
             if (files == null) return;
-            Arrays.sort(files,java.util.Comparator.comparingLong(File::lastModified).reversed());
+            Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
             long size = 0;
             for (File entry : files) if ((size += entry.length()) > 24L*1024*1024) entry.delete();
         } catch (IOException unavailable) { f.delete(); }
@@ -429,7 +405,7 @@ final class Shelf {
             if (signal.isCanceled() || options.outWidth <= 0 || options.outHeight <= 0) return null;
             options.inJustDecodeBounds = false;
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+            if (Build.VERSION.SDK_INT >= 26) SrgbOptions.apply(options);
             options.inSampleSize = 1;
             while (options.outWidth / options.inSampleSize > 1024 ||
                    options.outHeight / options.inSampleSize > 768) options.inSampleSize *= 2;

@@ -1,7 +1,6 @@
 package com.altvos;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.bluetooth.BluetoothAdapter;
@@ -15,14 +14,12 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
-import android.net.wifi.WifiNetworkSuggestion;
 import android.os.Build;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.EditText;
-import android.widget.Toast;
 import com.altvos.DeviceSettings.Row;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,8 +80,9 @@ final class QuickControls {
     private Intent rebootIntent(DeviceSettings settings) {
         Intent restart = new Intent("com.android.tv.settings.REBOOT_DEVICE")
                 .setPackage("com.android.tv.settings");
-        return host.getPackageManager().resolveActivity(restart,
-                PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY) != null
+        int flags = PackageManager.MATCH_DEFAULT_ONLY
+                | (Build.VERSION.SDK_INT >= 24 ? ApiCompat.MATCH_SYSTEM_ONLY : 0);
+        return host.getPackageManager().resolveActivity(restart, flags) != null
                 && settings.available(restart) ? restart : null;
     }
 
@@ -103,7 +101,8 @@ final class QuickControls {
 
     private boolean selectable(TvInputInfo input) {
         return input != null && input.getType() == TvInputInfo.TYPE_HDMI && input.getParentId() == null
-                && !input.isHidden(host) && host.settings().available(inputIntent(input));
+                && (Build.VERSION.SDK_INT < 24 || !input.isHidden(host))
+                && host.settings().available(inputIntent(input));
     }
 
     // Only physical inputs on this Android device. CEC children share a port.
@@ -112,7 +111,7 @@ final class QuickControls {
         if (manager != null) {
             for (TvInputInfo input : manager.getTvInputList()) {
                 if (!selectable(input)) continue;
-                CharSequence label = input.loadCustomLabel(host);
+                CharSequence label = Build.VERSION.SDK_INT >= 24 ? input.loadCustomLabel(host) : null;
                 if (label == null) label = input.loadLabel(host);
                 int state = manager.getInputState(input.getId());
                 add(label == null ? "HDMI" : label.toString(),
@@ -192,7 +191,7 @@ final class QuickControls {
                     if (host.hasParentalControls()) section("Родительский контроль", id);
                     add("Защита устройства", host.getSystemService(android.app.KeyguardManager.class).isDeviceSecure()
                             ? "Настроена" : "Нет блокировки", Settings.ACTION_SECURITY_SETTINGS);
-                    add("Конфиденциальность", "", Settings.ACTION_PRIVACY_SETTINGS);
+                    add("Конфиденциальность", "", ApiCompat.ACTION_PRIVACY_SETTINGS);
                     break;
                 case 11:
                     String term = query;
@@ -339,7 +338,10 @@ final class QuickControls {
                 .setPositiveButton(search ? "Найти" : "Продолжить", (dialog,which) -> {
                     hideKeyboard(text);
                     if (search) query = text.getText().toString().trim();
-                    else if (Build.VERSION.SDK_INT>=30) join(type,ssid,text.getText().toString());
+                    else if (Build.VERSION.SDK_INT >= 30) {
+                        target = ssid;
+                        WifiJoiner.join(host, type, ssid, text.getText().toString());
+                    }
                 });
         if (open) builder.setMessage("Добавить открытую сеть Wi-Fi?");
         else builder.setView(text);
@@ -357,29 +359,8 @@ final class QuickControls {
         }
     }
 
-    private void join(String type,String ssid,String password) {
-        try {
-            WifiNetworkSuggestion.Builder b = new WifiNetworkSuggestion.Builder().setSsid(ssid);
-            if ("psk".equals(type)) b.setWpa2Passphrase(password);
-            else if ("sae".equals(type)) b.setWpa3Passphrase(password);
-            ArrayList<WifiNetworkSuggestion> list = new ArrayList<>();
-            list.add(b.build());
-            target = ssid;
-            host.startActivityForResult(new Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
-                    .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST,list),ADD);
-        } catch (IllegalArgumentException bad) {
-            Toast.makeText(host,"Проверьте параметры сети",Toast.LENGTH_LONG).show();
-        } catch (RuntimeException unavailable) {
-            status = "Подключите сеть через Android";
-        }
-    }
-
     void result(int result, Intent data) {
-        ArrayList<Integer> codes = data==null ? null : data.getIntegerArrayListExtra(Settings.EXTRA_WIFI_NETWORK_RESULT_LIST);
-        if (result != Activity.RESULT_OK) { target = ""; status = "Добавление отменено"; }
-        else if (codes==null || codes.isEmpty()) status = "Проверьте подключение";
-        else if (codes.get(0)==Settings.ADD_WIFI_RESULT_SUCCESS) status = "Сеть сохранена";
-        else if (codes.get(0)==Settings.ADD_WIFI_RESULT_ALREADY_EXISTS) status = "Уже сохранена";
-        else status = "Не удалось добавить сеть";
+        if (result != android.app.Activity.RESULT_OK) target = "";
+        status = WifiJoiner.result(result, data);
     }
 }

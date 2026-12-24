@@ -6,6 +6,7 @@ import android.graphics.*;
 import android.net.Uri;
 import android.media.ExifInterface;
 import android.opengl.GLUtils;
+import android.os.Build;
 import android.widget.Toast;
 import java.io.*;
 import java.util.ArrayList;
@@ -54,6 +55,8 @@ final class Wallpapers {
         });
     }
 
+    private static int mod(int value, int size) { return (value % size + size) % size; }
+
     synchronized boolean apply(String key, int direction) {
         int step = direction < 0 ? -1 : 1;
         SharedPreferences.Editor edit = prefs.edit();
@@ -65,15 +68,15 @@ final class Wallpapers {
                 edit.putBoolean("local", !local()).putBoolean("wall", true);
                 break;
             case "category":
-                edit.putInt(key, Math.floorMod(value(key) + step, WallpaperPolicy.CATEGORIES.length))
+                edit.putInt(key, mod(value(key) + step, WallpaperPolicy.CATEGORIES.length))
                         .putBoolean("wall", true);
                 break;
             case "interval":
-                edit.putInt(key, Math.floorMod(value(key) + step, WallpaperPolicy.PERIODS.length))
+                edit.putInt(key, mod(value(key) + step, WallpaperPolicy.PERIODS.length))
                         .putLong("since", System.currentTimeMillis()).apply();
                 return true;
             case "dim":
-                edit.putInt(key, Math.floorMod(value(key) + step, 6)).apply();
+                edit.putInt(key, mod(value(key) + step, 6)).apply();
                 return true;
             case "next": edit.putBoolean("wall", true); break;
             default: return false;
@@ -148,12 +151,7 @@ final class Wallpapers {
         try (InputStream in = host.getContentResolver().openInputStream(uri)) {
             BitmapFactory.decodeStream(in, null, opts);
         }
-        int orientation = ExifInterface.ORIENTATION_NORMAL;
-        if ("content".equals(uri.getScheme())) {
-            try (InputStream in = host.getContentResolver().openInputStream(uri)) {
-                if (in != null) orientation = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
-            } catch (IOException ignored) { }
-        }
+        int orientation = orientation(uri);
         opts.inJustDecodeBounds = false;
         opts.inPreferredConfig = Bitmap.Config.RGB_565;
         opts.inSampleSize = WallpaperPolicy.sample(opts.outWidth, opts.outHeight, w);
@@ -185,6 +183,24 @@ final class Wallpapers {
             canvas.drawBitmap(src, -src.getWidth()/2f, -src.getHeight()/2f, new Paint(Paint.FILTER_BITMAP_FLAG));
             return dst;
         } finally { src.recycle(); }
+    }
+
+    private int orientation(Uri uri) {
+        if (!"content".equals(uri.getScheme())) return ExifInterface.ORIENTATION_NORMAL;
+        try (InputStream in = host.getContentResolver().openInputStream(uri)) {
+            if (in == null) return ExifInterface.ORIENTATION_NORMAL;
+            if (Build.VERSION.SDK_INT >= 24) return ExifReader.orientation(in);
+            // API 23 has only ExifInterface(String); stage the stream first.
+            File tmp = File.createTempFile("exif-", ".jpg", host.getCacheDir());
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] buffer = new byte[8192];
+                for (int count; (count = in.read(buffer)) != -1;) out.write(buffer, 0, count);
+            }
+            try {
+                return new ExifInterface(tmp.getPath()).getAttributeInt(
+                        ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            } finally { tmp.delete(); }
+        } catch (IOException ignored) { return ExifInterface.ORIENTATION_NORMAL; }
     }
 
     private String frameKey(boolean own, int index, int category, String path) {

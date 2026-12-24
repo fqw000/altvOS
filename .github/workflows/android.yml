@@ -40,7 +40,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Set up Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.3.13750724'
+        run: sdkmanager 'platforms;android-23' 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.3.13750724'
       - name: Set up Rust
         run: |
           rustup update stable

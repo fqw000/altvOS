@@ -7,7 +7,6 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.IntConsumer;
 
 final class UpdatePolicy {
     static final class UpdateError extends IOException {
@@ -51,7 +50,7 @@ final class UpdatePolicy {
                 && new HashSet<>(Arrays.asList(a)).equals(new HashSet<>(Arrays.asList(b)));
     }
 
-    static void copy(InputStream input, OutputStream output, long size, IntConsumer progress)
+    static void copy(InputStream input, OutputStream output, long size, Progress progress)
             throws IOException {
         byte[] buffer = new byte[65536];
         long total = 0;

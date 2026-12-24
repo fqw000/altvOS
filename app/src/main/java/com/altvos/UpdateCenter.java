@@ -5,7 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.provider.Settings;
+import android.os.Build;
 import java.io.File;
 
 final class UpdateCenter {
@@ -145,7 +145,7 @@ final class UpdateCenter {
     }
 
     private void authorize(GithubRelease release) {
-        if (host.getPackageManager().canRequestPackageInstalls()) {
+        if (ApiCompat.canInstall(host)) {
             download(release);
             return;
         }
@@ -153,8 +153,8 @@ final class UpdateCenter {
                 .setPositiveButton("Настройки", (d, i) -> {
                     awaitingAccess = release;
                     try {
-                        host.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:" + host.getPackageName())), ACCESS);
+                        host.startActivityForResult(
+                                ApiCompat.installPermissionSettings(host), ACCESS);
                     } catch (RuntimeException unavailable) {
                         awaitingAccess = null;
                         failure("Откройте настройки безопасности Android и разрешите установку из altvOS.");
@@ -198,7 +198,10 @@ final class UpdateCenter {
     private void install() {
         try {
             installing = true;
-            host.startActivityForResult(new Intent(Intent.ACTION_INSTALL_PACKAGE, UpdateProvider.URI)
+            // API 23-25 package installer cannot read a content:// URI from a
+            // private cache directory; API 24+ forbids exposing a file:// URI.
+            Uri apk = Build.VERSION.SDK_INT >= 24 ? UpdateProvider.URI : Uri.fromFile(UpdateProvider.apk(host));
+            host.startActivityForResult(new Intent(Intent.ACTION_INSTALL_PACKAGE, apk)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     .putExtra(Intent.EXTRA_RETURN_RESULT, true), INSTALL);
         } catch (RuntimeException error) {
@@ -213,14 +216,18 @@ final class UpdateCenter {
             GithubRelease release = awaitingAccess;
             awaitingAccess = null;
             foreground(() -> {
-                if (host.getPackageManager().canRequestPackageInstalls()) download(release);
+                if (ApiCompat.canInstall(host)) download(release);
                 else failure("Android не разрешил установку из altvOS");
             });
         } else if (request == INSTALL) {
             installing = false;
             UpdateProvider.apk(host).delete();
-            if (result != Activity.RESULT_OK)
-                foreground(() -> failure("Установка отменена или отклонена Android"));
+            if (result != Activity.RESULT_OK) {
+                String reason = Build.VERSION.SDK_INT < 26
+                        ? "Установка отменена или отклонена Android. Включите «Неизвестные источники» в Настройках → Безопасность."
+                        : "Установка отменена или отклонена Android";
+                foreground(() -> failure(reason));
+            }
         }
     }
 }

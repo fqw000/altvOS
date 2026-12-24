@@ -146,7 +146,7 @@ final class DeviceSettings {
                 }
             }
         }
-        system("VPN", Settings.ACTION_VPN_SETTINGS);
+        system("VPN", ApiCompat.ACTION_VPN_SETTINGS);
         system("Беспроводные сети", Settings.ACTION_WIRELESS_SETTINGS);
     }
 
@@ -256,9 +256,9 @@ final class DeviceSettings {
                 system("Клавиатура", Settings.ACTION_INPUT_METHOD_SETTINGS);
                 system("Дата и время", host.clockText(), Settings.ACTION_DATE_SETTINGS);
                 info("Часовой пояс", TimeZone.getDefault().getID());
-                system("Конфиденциальность", Settings.ACTION_PRIVACY_SETTINGS);
+                system("Конфиденциальность", ApiCompat.ACTION_PRIVACY_SETTINGS);
                 system("Безопасность", Settings.ACTION_SECURITY_SETTINGS);
-                system("Правовые документы", Settings.ACTION_SHOW_REGULATORY_INFO);
+                system("Правовые документы", ApiCompat.ACTION_SHOW_REGULATORY_INFO);
                 break;
             case "about":
                 info("Производитель", Build.MANUFACTURER);
@@ -306,7 +306,8 @@ final class DeviceSettings {
                 Display.Mode mode = host.getWindowManager().getDefaultDisplay().getMode();
                 system("Экран", mode.getPhysicalWidth() + " × " + mode.getPhysicalHeight(), Settings.ACTION_DISPLAY_SETTINGS);
                 info("Частота обновления", String.format(Locale.getDefault(), "%.2f Гц", mode.getRefreshRate()));
-                info("Поддержка HDR", host.getWindowManager().getDefaultDisplay().getHdrCapabilities()
+                info("Поддержка HDR", Build.VERSION.SDK_INT >= 24
+                        && host.getWindowManager().getDefaultDisplay().getHdrCapabilities()
                         .getSupportedHdrTypes().length > 0 ? "Есть" : "Не заявлена");
                 int volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
                 int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
@@ -319,14 +320,15 @@ final class DeviceSettings {
             case "interval": intervalRows(); break;
             case "notifications":
                 system("Уведомления Android", "android.settings.NOTIFICATION_SETTINGS");
-                info("Уведомления altvOS", on(host.getSystemService(NotificationManager.class).areNotificationsEnabled()));
+                info("Уведомления altvOS", Build.VERSION.SDK_INT >= 24
+                        ? on(host.getSystemService(NotificationManager.class).areNotificationsEnabled()) : "Есть");
                 system("Не беспокоить", "android.settings.ZEN_MODE_SETTINGS");
                 system("Доступ к уведомлениям", Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
                 page("Приложения", "apps");
                 break;
             case "remotes":
                 system("Bluetooth и сопряжение", Settings.ACTION_BLUETOOTH_SETTINGS);
-                system("Физическая клавиатура", Settings.ACTION_HARD_KEYBOARD_SETTINGS);
+                system("Физическая клавиатура", ApiCompat.ACTION_HARD_KEYBOARD_SETTINGS);
                 system("Устройства и HDMI-CEC", "vendor");
                 for (int id : InputDevice.getDeviceIds()) {
                     InputDevice device = InputDevice.getDevice(id);
@@ -341,8 +343,8 @@ final class DeviceSettings {
                 break;
             case "apps":
                 system("Все приложения Android", Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
-                system("Приложения по умолчанию", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
-                system("Домашний экран", Settings.ACTION_HOME_SETTINGS);
+                system("Приложения по умолчанию", ApiCompat.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
+                system("Домашний экран", ApiCompat.ACTION_HOME_SETTINGS);
                 system("altvOS", "app:" + host.getPackageName());
                 LauncherActivity.AppEntry[] apps = host.installedApps();
                 java.util.Arrays.sort(apps, (a,b) -> a.title.compareToIgnoreCase(b.title));

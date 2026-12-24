@@ -4,6 +4,7 @@ import android.app.job.*;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import java.util.concurrent.TimeUnit;
@@ -32,7 +33,7 @@ public final class UpdateJob extends JobService {
         if (scheduler == null) return;
         if (!enabled(context)) {
             scheduler.cancel(ID);
-        } else if (scheduler.getPendingJob(ID) == null) {
+        } else if (Build.VERSION.SDK_INT < 24 || scheduler.getPendingJob(ID) == null) {
             scheduler.schedule(new JobInfo.Builder(ID, new ComponentName(context, UpdateJob.class))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setPeriodic(TimeUnit.DAYS.toMillis(1)).build());

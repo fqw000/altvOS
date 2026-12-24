@@ -7,7 +7,7 @@
 <p><a href="https://github.com/glukhsergey/altvOS/releases/latest"><img src="https://img.shields.io/github/v/release/glukhsergey/altvOS?style=flat&label=Release" alt="Release"></a>
 <a href="https://github.com/glukhsergey/altvOS/releases"><img src="https://img.shields.io/github/downloads/glukhsergey/altvOS/total?style=flat&logo=github&label=Downloads" alt="Downloads"></a>
 <a href="https://github.com/glukhsergey/altvOS/stargazers"><img src="https://img.shields.io/github/stars/glukhsergey/altvOS?style=flat&logo=github&label=Stars" alt="Stars"></a>
-<img src="https://img.shields.io/badge/Android_TV-8.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android TV 8.0+">
+<img src="https://img.shields.io/badge/Android_TV-6.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android TV 6.0+">
 <img src="https://img.shields.io/badge/status-in%20development-5965D8?style=flat" alt="In development">
 <a href="LICENSE"><img src="https://img.shields.io/github/license/glukhsergey/altvOS?style=flat&label=License" alt="GPL-3.0"></a></p>
 
@@ -55,7 +55,9 @@ altvOS is a native Android app with a user interface built using Rust and Slint.
 
 ## Download and install
 
-**Requirements:** Android TV 8.0 (API 26) or later. Support for individual devices and firmware may vary.
+**Requirements:** Android TV 6.0 (API 23) or later. Support for individual devices and firmware may vary.
+
+**API 23–25 notes:** Automatic updates use the global "Unknown sources" switch (Settings → Security) instead of per-app install permission; Top Shelf recommendations (Watch Next / Preview Programs) require API 26+ and are hidden on older firmware; adding Wi-Fi networks directly from the panel requires API 30+ (system Wi-Fi settings are offered instead).
 
 1. Open the [latest release](https://github.com/glukhsergey/altvOS/releases/latest).
 2. Under **Assets**, download the APK for your platform.

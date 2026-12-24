@@ -12,7 +12,6 @@ import org.json.JSONObject;
 import java.io.*;
 import java.net.URL;
 import java.util.HashMap;
-import java.util.function.IntConsumer;
 import javax.net.ssl.HttpsURLConnection;
 
 final class GithubRelease {
@@ -66,7 +65,7 @@ final class GithubRelease {
         } finally { connection.disconnect(); }
     }
 
-    void download(Context context, File apk, IntConsumer progress) throws Exception {
+    void download(Context context, File apk, Progress progress) throws Exception {
         if (size <= 0 || size > 512L * 1024 * 1024) throw new UpdateError("Нет подходящего APK");
         HttpsURLConnection connection = connect(url);
         try {
@@ -91,7 +90,7 @@ final class GithubRelease {
         }
 
         PackageManager pm = context.getPackageManager();
-        int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        int flags = Build.VERSION.SDK_INT >= 28 ? ModernSigning.flags() : PackageManager.GET_SIGNATURES;
         PackageInfo installed = pm.getPackageInfo(context.getPackageName(), flags);
         PackageInfo candidate = pm.getPackageArchiveInfo(apk.getPath(), flags);
         if (candidate == null || !installed.packageName.equals(candidate.packageName))
@@ -105,10 +104,10 @@ final class GithubRelease {
 
     private static Signature[] signers(PackageInfo info) {
         if (Build.VERSION.SDK_INT < 28) return info.signatures;
-        return info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners();
+        return ModernSigning.signers(info);
     }
 
     private static long code(PackageInfo info) {
-        return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        return Build.VERSION.SDK_INT >= 28 ? ModernSigning.code(info) : info.versionCode;
     }
 }
