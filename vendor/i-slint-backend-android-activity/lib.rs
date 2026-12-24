@@ -143,10 +143,25 @@ impl i_slint_core::platform::Platform for AndroidPlatform {
             } else if trim_at.is_some_and(|t| std::time::Instant::now() >= t) {
                 trim_at = None;
                 self.window.renderer.trim_idle();
-                // Bionic M_PURGE returns unused allocator pages. On Android 8
-                // the unsupported option is ignored. Never run during a frame.
-                unsafe extern "C" { fn mallopt(option: i32, value: i32) -> i32; }
-                unsafe { mallopt(-101, 0); }
+                // Bionic M_PURGE returns unused allocator pages and was added in API 26.
+                // Resolve it dynamically so the native library has no static dependency on
+                // mallopt (absent on Android 6.0 / API 23). Never run during a frame.
+                unsafe extern "C" {
+                    fn dlsym(
+                        handle: *mut core::ffi::c_void,
+                        symbol: *const core::ffi::c_char,
+                    ) -> *mut core::ffi::c_void;
+                }
+                unsafe {
+                    let sym = dlsym(
+                        core::ptr::null_mut(), // RTLD_DEFAULT on Bionic
+                        b"mallopt\0".as_ptr() as *const core::ffi::c_char,
+                    );
+                    if !sym.is_null() {
+                        let mallopt: unsafe extern "C" fn(i32, i32) -> i32 = core::mem::transmute(sym);
+                        mallopt(-101, 0);
+                    }
+                }
             }
         }
         Ok(())
