@@ -6,6 +6,11 @@ val allApks = providers.gradleProperty("allApks").orNull == "true"
 val androidAbis = if (!allApks) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val minimumAndroidApi = 23
 val compileAndroidApi = 35
+// skia-bindings 0.90.0 hardcodes API_LEVEL=26 and its prebuilt Skia binaries are built
+// against API 26. The Java layer runs on API 23+, while the Rust/Skia native library
+// must be compiled with platform 26 to match (mixing target 23 with -D__ANDROID_API__=26
+// fails availability checks in NDK libc++ for strtof_l/strtod_l).
+val rustNdkApi = 26
 val androidNdkVersion = "27.3.13750724"
 val rustLibraries = layout.buildDirectory.dir("generated/rustJniLibs/$allApks")
 
@@ -49,7 +54,7 @@ val buildRust by tasks.registering(Exec::class) {
     workingDir = rootProject.projectDir
     inputs.files(rootProject.files("Cargo.toml", "Cargo.lock", "build.rs", "src", "ui", "vendor/i-slint-backend-android-activity", "vendor/i-slint-renderer-skia"))
     inputs.property("abis", androidAbis)
-    inputs.property("api", minimumAndroidApi)
+    inputs.property("api", rustNdkApi)
     inputs.property("compileApi", compileAndroidApi)
     inputs.property("ndk", androidNdkVersion)
     outputs.dir(rustLibraries)
@@ -60,13 +65,13 @@ val buildRust by tasks.registering(Exec::class) {
         environment("ANDROID_HOME", sdk.absolutePath)
         environment("ANDROID_NDK_HOME", ndk.absolutePath)
         environment("ANDROID_NDK", ndk.absolutePath)
-        // cargo-ndk's ANDROID_PLATFORM is the minimum API. Slint's Java build uses the compile SDK.
+        // cargo-ndk's ANDROID_PLATFORM is the native API (26 for Skia); Slint's Java build uses the compile SDK.
         environment("ANDROID_JAR", sdk.resolve("platforms/android-${compileAndroidApi}/android.jar").absolutePath)
     }
 
     val targets = androidAbis.flatMap { listOf("-t", it) }
     commandLine(
-        listOf("cargo", "ndk", "--platform", minimumAndroidApi.toString()) + targets +
+        listOf("cargo", "ndk", "--platform", rustNdkApi.toString()) + targets +
             listOf("-o", rustLibraries.get().asFile.absolutePath, "build", "--release", "--locked")
     )
 }
