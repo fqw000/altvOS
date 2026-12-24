@@ -49,7 +49,7 @@ jobs:
           cargo install cargo-ndk --version 4.1.2 --locked
       - name: Test update policy
         run: |
-          javac -d "$RUNNER_TEMP" app/src/main/java/com/altvos/UpdatePolicy.java scripts/UpdatePolicyTest.java
+          javac -d "$RUNNER_TEMP" app/src/main/java/com/altvos/Progress.java app/src/main/java/com/altvos/UpdatePolicy.java scripts/UpdatePolicyTest.java
           java -ea -cp "$RUNNER_TEMP" com.altvos.UpdatePolicyTest
       - name: Test wallpaper policy
         run: |
