@@ -36,6 +36,14 @@ android {
         }
     }
 
+    // API 23's PackageManager/NativeActivity cannot load uncompressed .so directly from the
+    // APK (extractNativeLibs=false requires API 24+). Force extraction to nativeLibraryDir.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     sourceSets.named("main") {
         jniLibs.srcDir(rustLibraries)
     }
