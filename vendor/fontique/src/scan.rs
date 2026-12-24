@@ -131,7 +131,7 @@ fn scan_collection(
             .postscript_names
             .insert(postscript_name.clone(), name.id());
         if let Some(file_name) = path.file_name().and_then(|n| n.to_str()) {
-            collection.file_names.insert(file_name.to_string(), name.id());
+            collection.file_names.insert(String::from(file_name), name.id());
         }
         families
             .entry(name.id())
