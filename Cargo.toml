@@ -27,3 +27,6 @@ strip = "debuginfo"
 i-slint-backend-android-activity = { path = "vendor/i-slint-backend-android-activity" }
 # Share raster assets and tune the Ganesh resource budget for TV.
 i-slint-renderer-skia = { path = "vendor/i-slint-renderer-skia" }
+# Lower Skia's hardcoded Android API level from 26 to 23 so the native library
+# does not reference LIBC_O-versioned libc symbols unavailable on Android 6.0.
+skia-bindings = { path = "vendor/skia-bindings" }

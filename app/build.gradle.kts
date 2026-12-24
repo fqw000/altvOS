@@ -6,11 +6,9 @@ val allApks = providers.gradleProperty("allApks").orNull == "true"
 val androidAbis = if (!allApks) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val minimumAndroidApi = 23
 val compileAndroidApi = 35
-// skia-bindings 0.90.0 hardcodes API_LEVEL=26 and its prebuilt Skia binaries are built
-// against API 26. The Java layer runs on API 23+, while the Rust/Skia native library
-// must be compiled with platform 26 to match (mixing target 23 with -D__ANDROID_API__=26
-// fails availability checks in NDK libc++ for strtof_l/strtod_l).
-val rustNdkApi = 26
+// Vendor-patched skia-bindings lowers API_LEVEL from 26 to 23; keep cargo-ndk in sync
+// so the native library does not reference LIBC_O-versioned symbols absent on API 23.
+val rustNdkApi = 23
 val androidNdkVersion = "27.3.13750724"
 val rustLibraries = layout.buildDirectory.dir("generated/rustJniLibs/$allApks")
 
