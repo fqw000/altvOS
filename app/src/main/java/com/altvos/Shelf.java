@@ -97,9 +97,9 @@ final class Shelf {
             String art = row.getString(3);
             this.poster = art == null || art.isEmpty() ? row.getString(4) : art;
             String season = row.getString(5), episode = row.getString(6);
-            String label = season == null || season.isEmpty() ? "" : "Сезон " + season;
+            String label = season == null || season.isEmpty() ? "" : "第 " + season;
             if (episode != null && !episode.isEmpty()) {
-                label += (label.isEmpty() ? "Серия " : ", серия ") + episode;
+                label += (label.isEmpty() ? "第 " : " ，第 ") + episode;
             }
             this.detail = label;
             long total = row.getLong(7);

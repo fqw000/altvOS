@@ -1,9 +1,9 @@
 package com.altvos;
 
 final class WallpaperPolicy {
-    static final String[] CATEGORIES = {"Все", "Природа", "Горы", "Океан", "Космос", "Города", "Абстракция"};
+    static final String[] CATEGORIES = {"全部", "自然", "山脉", "海洋", "宇宙", "城市", "抽象"};
     private static final String[] TAGS = {"", "nature", "mountains", "ocean", "space", "cityscape", "abstract"};
-    static final String[] PERIODS = {"Вручную", "15 минут", "1 час", "6 часов", "Сутки"};
+    static final String[] PERIODS = {"手动", " 15 分钟", " 1 小时", " 6 小时", "全天"};
     private static final int[] MINUTES = {0, 15, 60, 360, 1440};
 
     static boolean due(int period, long elapsed) {

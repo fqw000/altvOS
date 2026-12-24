@@ -76,12 +76,12 @@ final class UpdateCenter {
 
     private AlertDialog.Builder panel(String message) {
         if (dialog != null) dialog.dismiss();
-        return new AlertDialog.Builder(host).setTitle("Центр обновления altvOS").setMessage(message);
+        return new AlertDialog.Builder(host).setTitle("altvOS 更新中心").setMessage(message);
     }
 
     private void failure(String message) {
-        dialog = panel(message).setPositiveButton("Повторить", (d, i) -> check())
-                .setNegativeButton("Закрыть", null).show();
+        dialog = panel(message).setPositiveButton("重试", (d, i) -> check())
+                .setNegativeButton("关闭", null).show();
     }
 
     private void cancel() {
@@ -92,7 +92,7 @@ final class UpdateCenter {
 
     private void start(String message, Runnable task) {
         cancel();
-        dialog = panel(message).setNegativeButton("Отмена", (d, i) -> cancel())
+        dialog = panel(message).setNegativeButton("取消", (d, i) -> cancel())
                 .setOnCancelListener(d -> cancel()).show();
         worker = new Thread(task, "altvos-update");
         worker.start();
@@ -116,32 +116,32 @@ final class UpdateCenter {
     void check() {
         if (!active || installing || awaitingAccess != null) return;
         prefs.edit().remove("pending").apply();
-        start("Проверяем обновления на GitHub…", () -> {
+        start("正在检查 GitHub 更新…", () -> {
             try {
                 String current = installed();
                 GithubRelease release = new GithubRelease(GithubRelease.latest());
                 if (UpdatePolicy.newer(release.version, current)) finish(() -> offer(release, current));
-                else finish(() -> dialog = panel("Установлена актуальная версия altvOS " + current)
-                        .setPositiveButton("Закрыть", null).show());
+                else finish(() -> dialog = panel("已安装最新版 altvOS " + current)
+                        .setPositiveButton("关闭", null).show());
             } catch (Exception error) { report(error); }
         });
     }
 
     private void report(Exception error) {
         String reason = error instanceof UpdatePolicy.UpdateError ? error.getMessage()
-                : "Не удалось получить обновление. Проверьте сеть и свободное место.";
+                : "无法获取更新，请检查网络和存储空间。";
         finish(() -> failure(reason));
     }
 
     private void offer(GithubRelease release, String current) {
-        String versions = "Установлена " + current + "    →    Доступна " + release.version;
+        String versions = "已安装 " + current + "     →    可用 " + release.version;
         if (release.size <= 0) {
-            failure(versions + "\n\nВ релизе нет подходящего APK для этого устройства.");
+            failure(versions + "\n\n此版本中没有适用于该设备的 APK。");
             return;
         }
-        dialog = panel(versions + "\n\n" + (release.notes.isEmpty() ? "Описание изменений отсутствует." : release.notes))
-                .setPositiveButton("Обновить", (d, i) -> authorize(release))
-                .setNegativeButton("Позже", null).show();
+        dialog = panel(versions + "\n\n" + (release.notes.isEmpty() ? "无更新说明。" : release.notes))
+                .setPositiveButton("刷新", (d, i) -> authorize(release))
+                .setNegativeButton("稍后", null).show();
     }
 
     private void authorize(GithubRelease release) {
@@ -149,21 +149,21 @@ final class UpdateCenter {
             download(release);
             return;
         }
-        dialog = panel("Разрешите установку приложений из altvOS в настройках Android. После возврата начнётся загрузка.")
-                .setPositiveButton("Настройки", (d, i) -> {
+        dialog = panel("请在 Android 设置中允许从 altvOS 安装应用，返回后将开始下载。")
+                .setPositiveButton("设置", (d, i) -> {
                     awaitingAccess = release;
                     try {
                         host.startActivityForResult(
                                 ApiCompat.installPermissionSettings(host), ACCESS);
                     } catch (RuntimeException unavailable) {
                         awaitingAccess = null;
-                        failure("Откройте настройки безопасности Android и разрешите установку из altvOS.");
+                        failure("请打开 Android 安全设置，允许从 altvOS 安装应用。");
                     }
-                }).setNegativeButton("Позже", null).show();
+                }).setNegativeButton("稍后", null).show();
     }
 
     private void download(GithubRelease release) {
-        start("Загрузка altvOS " + release.version + " · 0%", () -> {
+        start("正在下载 altvOS " + release.version + " · 0%", () -> {
             Thread source = Thread.currentThread();
             File temp = null;
             try {
@@ -174,8 +174,8 @@ final class UpdateCenter {
                 if (stale != null) for (File file : stale) file.delete();
                 temp = File.createTempFile("update-", ".apk", host.getCacheDir());
                 release.download(host, temp, percent -> host.runOnUiThread(() -> {
-                    if (worker == source) dialog.setMessage(percent == 100 ? "Проверяем APK…"
-                            : "Загрузка altvOS " + release.version + " · " + percent + "%");
+                    if (worker == source) dialog.setMessage(percent == 100 ? "正在校验 APK…"
+                            : "正在下载 altvOS " + release.version + " · " + percent + "%");
                 }));
                 File verified = temp;
                 host.runOnUiThread(() -> {
@@ -185,7 +185,7 @@ final class UpdateCenter {
                     if (verified.renameTo(UpdateProvider.apk(host))) foreground(this::install);
                     else {
                         verified.delete();
-                        foreground(() -> failure("Не удалось сохранить APK"));
+                        foreground(() -> failure("无法保存 APK"));
                     }
                 });
             } catch (Exception error) {
@@ -207,7 +207,7 @@ final class UpdateCenter {
         } catch (RuntimeException error) {
             installing = false;
             UpdateProvider.apk(host).delete();
-            failure("Не удалось открыть установщик Android");
+            failure("无法打开 Android 安装程序");
         }
     }
 
@@ -217,15 +217,15 @@ final class UpdateCenter {
             awaitingAccess = null;
             foreground(() -> {
                 if (ApiCompat.canInstall(host)) download(release);
-                else failure("Android не разрешил установку из altvOS");
+                else failure("Android 未允许从 altvOS 安装");
             });
         } else if (request == INSTALL) {
             installing = false;
             UpdateProvider.apk(host).delete();
             if (result != Activity.RESULT_OK) {
                 String reason = Build.VERSION.SDK_INT < 26
-                        ? "Установка отменена или отклонена Android. Включите «Неизвестные источники» в Настройках → Безопасность."
-                        : "Установка отменена или отклонена Android";
+                        ? "安装已取消或被 Android 拒绝。请在「设置 → 安全」中开启「未知来源」。"
+                        : "安装已取消或被 Android 拒绝";
                 foreground(() -> failure(reason));
             }
         }

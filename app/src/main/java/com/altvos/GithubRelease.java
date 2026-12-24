@@ -22,7 +22,7 @@ final class GithubRelease {
     GithubRelease(String json) throws JSONException, IOException {
         JSONObject release = new JSONObject(json);
         if (release.getBoolean("draft") || release.getBoolean("prerelease"))
-            throw new UpdateError("Релиз не является стабильным");
+            throw new UpdateError("此版本不是稳定版");
         String tag = release.getString("tag_name");
         version = UpdatePolicy.version(tag);
         notes = release.isNull("body") ? "" : release.getString("body").trim();
@@ -51,13 +51,13 @@ final class GithubRelease {
         HttpsURLConnection connection = connect("https://api.github.com/repos/" + REPO + "/releases/latest");
         try {
             int status = connection.getResponseCode();
-            if (status == 404) throw new UpdateError("На GitHub пока нет доступного стабильного релиза altvOS.");
-            if (status != 200) throw new UpdateError("GitHub вернул ошибку " + status);
+            if (status == 404) throw new UpdateError("GitHub 上暂无可用的 altvOS 稳定版本。");
+            if (status != 200) throw new UpdateError("GitHub 返回错误 " + status);
             try (InputStream input = connection.getInputStream()) {
                 ByteArrayOutputStream data = new ByteArrayOutputStream();
                 byte[] buffer = new byte[8192];
                 for (int count; (count = input.read(buffer)) != -1;) {
-                    if (data.size() + count > 512 * 1024) throw new UpdateError("Слишком большой ответ GitHub");
+                    if (data.size() + count > 512 * 1024) throw new UpdateError("GitHub 响应过大");
                     data.write(buffer, 0, count);
                 }
                 return data.toString("UTF-8");
@@ -66,10 +66,10 @@ final class GithubRelease {
     }
 
     void download(Context context, File apk, Progress progress) throws Exception {
-        if (size <= 0 || size > 512L * 1024 * 1024) throw new UpdateError("Нет подходящего APK");
+        if (size <= 0 || size > 512L * 1024 * 1024) throw new UpdateError("无适用 APK");
         HttpsURLConnection connection = connect(url);
         try {
-            if (connection.getResponseCode() != 200) throw new UpdateError("APK недоступен на GitHub");
+            if (connection.getResponseCode() != 200) throw new UpdateError("GitHub 上暂无该 APK");
             try (InputStream input = connection.getInputStream();
                  FileOutputStream output = new FileOutputStream(apk)) {
                 UpdatePolicy.copy(input, output, size, progress);
@@ -84,9 +84,9 @@ final class GithubRelease {
                     break;
                 }
             }
-            if (!compatible) throw new UpdateError("APK не поддерживает архитектуру устройства");
+            if (!compatible) throw new UpdateError("APK 不支持设备架构");
         } catch (java.util.zip.ZipException invalid) {
-            throw new UpdateError("Загруженный APK повреждён");
+            throw new UpdateError("下载的 APK 已损坏");
         }
 
         PackageManager pm = context.getPackageManager();
@@ -94,12 +94,12 @@ final class GithubRelease {
         PackageInfo installed = pm.getPackageInfo(context.getPackageName(), flags);
         PackageInfo candidate = pm.getPackageArchiveInfo(apk.getPath(), flags);
         if (candidate == null || !installed.packageName.equals(candidate.packageName))
-            throw new UpdateError("APK повреждён или принадлежит другому приложению");
+            throw new UpdateError("APK 已损坏或属于其他应用");
         if (!version.equals(candidate.versionName) || !UpdatePolicy.newer(version, installed.versionName)
                 || code(candidate) <= code(installed))
-            throw new UpdateError("Версия APK не подходит для обновления");
+            throw new UpdateError("APK 版本不适用于更新");
         if (!UpdatePolicy.sameSigners(signers(installed), signers(candidate)))
-            throw new UpdateError("Подпись APK отличается от установленной версии altvOS");
+            throw new UpdateError("APK 签名与已安装的 altvOS 版本不一致");
     }
 
     private static Signature[] signers(PackageInfo info) {

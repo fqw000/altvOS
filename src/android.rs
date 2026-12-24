@@ -430,7 +430,7 @@ impl State {
                     _ => None,
                 };
                 self.focus = self.focus.after_refresh(retained, self.apps.len(), true);
-                ui.set_message("Не удалось обновить список приложений".into());
+                ui.set_message("无法刷新应用列表".into());
             }
         }
         ui.set_clock(self.android.caption("clockText").unwrap_or_default().into());
@@ -515,7 +515,7 @@ impl State {
         };
         if self.save().is_err() {
             self.hidden.restore(&mut self.apps, hidden_index);
-            ui.set_message("Не удалось скрыть приложение".into());
+            ui.set_message("无法隐藏应用".into());
             return;
         }
         self.focus = if self.apps.is_empty() {
@@ -533,7 +533,7 @@ impl State {
         };
         if self.save().is_err() {
             self.hidden.hide(&mut self.apps, slot);
-            ui.set_message("Не удалось вернуть приложение".into());
+            ui.set_message("无法恢复应用".into());
             return;
         }
         // Keep the same Dock selection while the list is open.
@@ -809,7 +809,7 @@ impl State {
                 self.origin = None;
                 ui.set_moving(false);
             } else {
-                ui.set_message("Не удалось сохранить порядок".into());
+                ui.set_message("无法保存排序".into());
             }
             return;
         }
@@ -835,7 +835,7 @@ impl State {
                 })
                 .unwrap_or(false)
             {
-                ui.set_message("Не удалось открыть карточку".into());
+                ui.set_message("无法打开卡片".into());
             }
             return;
         }
@@ -858,7 +858,7 @@ impl State {
                     return;
                 }
                 self.refresh(ui);
-                ui.set_message("Не удалось запустить приложение".into());
+                ui.set_message("无法启动应用".into());
             }
             Focus::Profile => {
                 self.loader.refresh_panel(ui);
@@ -1189,7 +1189,7 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                             })
                             .unwrap_or(false);
                         if !ok {
-                            ui.set_message("Действие недоступно на этом устройстве".into());
+                            ui.set_message("此设备上无法执行该操作".into());
                         }
                         if row.action == "toggle:photo" {
                             s.android.avatar(&ui);
@@ -1249,7 +1249,7 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
             }
             ui.set_launching(false);
             state.refresh(&ui);
-            ui.set_message("Не удалось запустить приложение".into());
+            ui.set_message("无法启动应用".into());
         }
     });
     ui.on_activate({

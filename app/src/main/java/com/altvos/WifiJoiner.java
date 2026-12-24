@@ -22,20 +22,20 @@ final class WifiJoiner {
                     .putParcelableArrayListExtra(ApiCompat.EXTRA_WIFI_NETWORK_LIST, list),
                     QuickControls.ADD);
         } catch (IllegalArgumentException bad) {
-            Toast.makeText(host, "Проверьте параметры сети", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "请检查网络设置", Toast.LENGTH_LONG).show();
         } catch (RuntimeException unavailable) {
             // The panel shows the connection status on return.
         }
     }
 
     static String result(int result, Intent data) {
-        if (result != Activity.RESULT_OK) return "Добавление отменено";
+        if (result != Activity.RESULT_OK) return "已取消添加";
         ArrayList<Integer> codes = data == null ? null
                 : data.getIntegerArrayListExtra(ApiCompat.EXTRA_WIFI_NETWORK_RESULT_LIST);
-        if (codes == null || codes.isEmpty()) return "Проверьте подключение";
+        if (codes == null || codes.isEmpty()) return "请检查连接";
         int code = codes.get(0);
-        if (code == ApiCompat.ADD_WIFI_RESULT_SUCCESS) return "Сеть сохранена";
-        if (code == ApiCompat.ADD_WIFI_RESULT_ALREADY_EXISTS) return "Уже сохранена";
-        return "Не удалось добавить сеть";
+        if (code == ApiCompat.ADD_WIFI_RESULT_SUCCESS) return "网络已保存";
+        if (code == ApiCompat.ADD_WIFI_RESULT_ALREADY_EXISTS) return "已保存";
+        return "无法添加网络";
     }
 }

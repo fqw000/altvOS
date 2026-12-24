@@ -50,7 +50,7 @@ final class Wallpapers {
             try { host.startActivityForResult(intent, PICK); }
             catch (ActivityNotFoundException missing) {
                 try { host.startActivityForResult(intent.setAction(Intent.ACTION_GET_CONTENT), PICK); }
-                catch (ActivityNotFoundException ignored) { message("Установите файловый менеджер для выбора фото"); }
+                catch (ActivityNotFoundException ignored) { message("请安装文件管理器以选择照片"); }
             }
         });
     }
@@ -128,7 +128,7 @@ final class Wallpapers {
             synchronized (this) {
                 importing = false;
                 if (closed) return;
-                if (count == 0) { message("Не удалось открыть выбранные изображения"); return; }
+                if (count == 0) { message("无法打开所选图片"); return; }
                 prefs.edit().putLong("album", System.currentTimeMillis()).putInt("bank", bank).putInt("count", count).putInt("index", 0)
                         .putBoolean("local", true).putBoolean("wall", true)
                         .putLong("since", System.currentTimeMillis()).apply();
@@ -136,7 +136,7 @@ final class Wallpapers {
                 changed.set(true);
             }
             for (int i = 0; i < MAX_FILES; i++) photo(1 - bank, i).delete();
-            message("Добавлено обоев: " + count);
+            message("已添加壁纸：" + count);
         });
     }
 
@@ -266,7 +266,7 @@ final class Wallpapers {
                 if (failed) {
                     retry = System.currentTimeMillis() + 300000;
                     advance = true;
-                    message(own ? "Фото недоступно" : "Не удалось загрузить обои Wallhaven");
+                    message(own ? "照片不可用" : "无法加载 Wallhaven 壁纸");
                 } else {
                     SharedPreferences.Editor edit = prefs.edit();
                     if (own) edit.putInt("index", index);
