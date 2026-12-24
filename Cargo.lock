@@ -784,8 +784,6 @@ dependencies = [
 [[package]]
 name = "fontique"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23358480a54a886d51b306718d5ca743fdfe238e5df38ef650f4e72f29c5d9e9"
 dependencies = [
  "hashbrown 0.16.1",
  "linebender_resource_handle",

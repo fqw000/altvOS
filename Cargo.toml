@@ -30,3 +30,6 @@ i-slint-renderer-skia = { path = "vendor/i-slint-renderer-skia" }
 # Lower Skia's hardcoded Android API level from 26 to 23 so the native library
 # does not reference LIBC_O-versioned libc symbols unavailable on Android 6.0.
 skia-bindings = { path = "vendor/skia-bindings" }
+# Android 6.0 fonts.xml declares CJK fallback fonts by file name instead of
+# postScriptName; upstream fontique 0.8.0 ignores those, causing tofu boxes.
+fontique = { path = "vendor/fontique" }
