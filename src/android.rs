@@ -960,7 +960,9 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                     if !resume.es3.get() {
                         ui.set_youtube(false);
                     }
-                    if ui.get_quick() < 0 {
+                    // Direct-action strip buttons (ADB / MiTV settings / input source)
+                    // keep their focus while an external MiTV page is in front.
+                    if ui.get_quick() < 0 && !(13..=15).contains(&ui.get_panel()) {
                         ui.set_panel(-1);
                     }
                     if !resume.es3.get() {
@@ -1241,6 +1243,10 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                 } else if i == 1 {
                     s.open_settings(&ui);
                 } else if i == 13 || i == 14 || i == 15 {
+                    // Keep the control sheet focused on this button so returning
+                    // from the external MiTV page restores the selection here.
+                    ui.set_quick(-1);
+                    ui.set_panel(i);
                     let action = if i == 13 { "mitv:adb" }
                         else if i == 14 { "mitv:settings" }
                         else { "mitv:input" };
