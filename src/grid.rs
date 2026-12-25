@@ -102,7 +102,7 @@ fn move_between_rows_and_cancel() {
 const BOTTOM: [i32; 7] = [11, 14, 13, 15, 8, 9, 10];
 
 fn bottom_index(control: i32) -> i32 {
-    BOTTOM.iter().position(|&i| i == control).unwrap_or(-1) as i32
+    BOTTOM.iter().position(|&i| i == control).map_or(-1, |v| v as i32)
 }
 
 pub(crate) fn panel_move(current: i32, dx: i32, dy: i32) -> i32 {
