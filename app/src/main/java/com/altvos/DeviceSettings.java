@@ -405,8 +405,14 @@ final class DeviceSettings {
     }
 
     private boolean shell(String command) {
+        String cmd = command.trim();
+        // On Android 6.0 an app uid cannot send to USER_ALL (-2) implicitly;
+        // pin am broadcast/start to the foreground user unless configured otherwise.
+        if ((cmd.startsWith("am broadcast ") || cmd.startsWith("am start "))
+                && !cmd.contains("--user "))
+            cmd = cmd.replaceFirst("^am (broadcast|start) ", "am $1 --user 0 ");
         try {
-            Process process = Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", command});
+            Process process = Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", cmd});
             process.getOutputStream().close();
             process.getErrorStream().close();
             process.getInputStream().close();
