@@ -340,7 +340,18 @@ final class Wallpapers {
         if (current == revision && !next) return current;
         loading = true;
         int token = generation;
-        worker.execute(() -> load(token, target, next, current < 0, soft == 0));
+        worker.execute(() -> {
+            // A linker or runtime error in a background load must never kill the launcher.
+            try { load(token, target, next, current < 0, soft == 0); }
+            catch (Throwable error) {
+                android.util.Log.w("altvOS", "Wallpaper load failed", error);
+                synchronized (this) {
+                    loading = false;
+                    retry = System.currentTimeMillis() + 300000;
+                    advance = true;
+                }
+            }
+        });
         return -1;
     }
 

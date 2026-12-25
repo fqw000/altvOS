@@ -9,11 +9,18 @@ import org.json.*;
 final class Wallhaven {
     private static void download(String address, OutputStream out, int limit) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+        Tls.apply(c);
         c.setConnectTimeout(5000);
         c.setReadTimeout(8000);
         c.setInstanceFollowRedirects(false);
         try {
-            if (c.getResponseCode() != 200 || c.getContentLengthLong() > limit) throw new IOException();
+            // getContentLengthLong() is API 24; parse the header for API 23.
+            String header = c.getHeaderField("Content-Length");
+            long length = -1;
+            if (header != null) {
+                try { length = Long.parseLong(header.trim()); } catch (NumberFormatException ignored) { }
+            }
+            if (c.getResponseCode() != 200 || length > limit) throw new IOException();
             try (InputStream in = c.getInputStream()) {
                 byte[] buffer = new byte[16384];
                 for (int n; (n = in.read(buffer)) != -1;) {
