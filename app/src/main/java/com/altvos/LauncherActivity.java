@@ -198,8 +198,11 @@ public final class LauncherActivity extends NativeActivity {
     };
 
     @Override protected void onCreate(android.os.Bundle state) {
-        // The launcher canvas has no editor. Text entry uses separate dialog windows.
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        // 移除 FLAG_ALT_FOCUSABLE_IM：该标志使窗口不能成为 IME 目标，
+        // TVRemoteIME 的按键注入因「no window focus」被丢弃（仅 HOME 走 startActivity 可用）。
+        // 文本输入仍由 QuickControls.editor() 的独立 Dialog 承担，主窗口保持 stateAlwaysHidden。
+        // 若调试中出现软键盘遮挡或按键被 IME 吞掉，恢复下行即可回退。
+        // getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         setup = new SetupAssistant(this);
         walls = new Wallpapers(this);
         super.onCreate(state);
