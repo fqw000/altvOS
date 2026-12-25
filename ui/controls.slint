@@ -106,7 +106,7 @@ export component Controls inherits Rectangle {
     }
     TouchArea {}
     for label[i] in root.labels: Rectangle {
-        visible:i!=12 && (root.lenses[i].w>0px);
+        visible:i!=12 && (root.lenses[i].w>0);
         property <bool> current:root.selected==i;
         property <bool> is-circle:i<3 || i>=8;
         property <color> ink:current ? #171917 : #ffffffe0;
