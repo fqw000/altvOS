@@ -97,25 +97,57 @@ fn move_between_rows_and_cancel() {
     assert_eq!(items, original);
 }
 
+/// Bottom circular strip in display order: 搜索(11) · 小米设置(14) · ADB(13) ·
+/// 输入源(15) · 游戏(8) · 无障碍(9) · 安全(10). Left/right wraps around.
+const BOTTOM: [i32; 7] = [11, 14, 13, 15, 8, 9, 10];
+
+fn bottom_index(control: i32) -> i32 {
+    BOTTOM.iter().position(|&i| i == control).unwrap_or(-1) as i32
+}
+
 pub(crate) fn panel_move(current: i32, dx: i32, dy: i32) -> i32 {
-    // Left, right, up and down. Top row: 主页(0) ADB(13) 小米设置(14) 设置(1) 用户(2).
-    const LINKS: [[i32; 4]; 15] = [
-        [0, 13, 0, 3],
-        [14, 2, 1, 4],
-        [1, 2, 2, 4],
-        [3, 4, 0, 6],
-        [3, 4, 1, 5],
-        [3, 5, 2, 7],
-        [6, 7, 3, 8],
-        [6, 7, 5, 10],
-        [8, 9, 6, 12],
-        [8, 10, 6, 12],
-        [9, 11, 7, 12],
-        [10, 11, 7, 12],
-        [12, 12, 8, 12],
-        [0, 14, 13, 4],
-        [13, 1, 14, 4],
+    // Top row: 主页(0) · 设置(1) · 用户(2).
+    match current {
+        0 | 1 | 2 => {
+            return match (dx, dy) {
+                (-1, 0) => (current - 1).max(0),
+                (1, 0) => (current + 1).min(2),
+                (0, 1) => if current == 0 { 3 } else { 4 },
+                (0, -1) => current,
+                _ => current,
+            };
+        }
+        _ => {}
+    }
+    let bottom = bottom_index(current);
+    if bottom >= 0 {
+        return match (dx, dy) {
+            (-1, 0) => BOTTOM[((bottom + 6) % 7) as usize],
+            (1, 0) => BOTTOM[((bottom + 1) % 7) as usize],
+            // Upper grid: left half sits over 音频(6), right half over 休眠(7).
+            (0, -1) => if bottom < 4 { 6 } else { 7 },
+            (0, 1) => 12,
+            _ => current,
+        };
+    }
+    // Left, right, up and down for the remaining grid cells.
+    const LINKS: [[i32; 4]; 9] = [
+        /* 3 关机 */ [3, 4, 0, 6],
+        /* 4 Wi-Fi */ [3, 3, 1, 7],
+        /* 5 勿扰 */ [5, 5, 2, 7],
+        /* 6 音频 */ [6, 7, 3, 11],
+        /* 7 休眠 */ [6, 6, 4, 10],
+        /* 12 隐藏的应用 */ [12, 12, 11, 12],
+        /* 13 ADB */ [14, 15, 7, 12],
+        /* 14 小米设置 */ [11, 13, 7, 12],
+        /* 15 输入源 */ [13, 8, 7, 12],
     ];
+    let index = match current {
+        3..=7 => (current - 3) as usize,
+        12 => 5,
+        13..=15 => (current - 7) as usize,
+        _ => return current,
+    };
     let direction = match (dx, dy) {
         (-1, 0) => 0,
         (1, 0) => 1,
@@ -123,7 +155,7 @@ pub(crate) fn panel_move(current: i32, dx: i32, dy: i32) -> i32 {
         (0, 1) => 3,
         _ => return current,
     };
-    LINKS[current as usize][direction]
+    LINKS[index][direction]
 }
 
 #[test]
@@ -139,5 +171,17 @@ fn all_controls_reachable() {
         }
         i += 1;
     }
-    assert_eq!(seen.len(), 15);
+    assert_eq!(seen.len(), 16);
+}
+
+#[test]
+fn bottom_strip_wraps_in_both_directions() {
+    assert_eq!(panel_move(11, -1, 0), 10);
+    assert_eq!(panel_move(10, 1, 0), 11);
+    assert_eq!(panel_move(11, 1, 0), 14);
+    assert_eq!(panel_move(14, 1, 0), 13);
+    assert_eq!(panel_move(13, 1, 0), 15);
+    assert_eq!(panel_move(15, 1, 0), 8);
+    assert_eq!(panel_move(8, 1, 0), 9);
+    assert_eq!(panel_move(9, 1, 0), 10);
 }

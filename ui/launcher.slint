@@ -249,29 +249,59 @@ export component Launcher inherits Window {
     out property <image> overlay-poster: show-cards && shelf-visible && stories.length>1 && continues!=1 ? stories[1].image : root.masks[4];
     out property <bool> has-poster: show-cards && shelf-visible && stories.length>1 && continues!=1 && stories[1].image.width>0;
     // Positions in the 5.6 x 6.4 top-right crop, shared by Slint and the GPU.
-    out property <[Lens]> lenses: quick>=0 ? quick-lenses : optics-ready ? compact-lenses : main-lenses;
+    // Top row: 主页(0) · 设置(1) · 用户(2), evenly spaced.
+    // Bottom circular strip (7 controls, 4 visible, scrollable with wrap-around):
+    // 搜索(11) · 小米设置(14) · ADB(13) · 输入源(15) · 游戏(8) · 无障碍(9) · 安全(10).
+    pure function bottom-slot(i: int) -> int {
+        i == 11 ? 0 : i == 14 ? 1 : i == 13 ? 2 : i == 15 ? 3 : i == 8 ? 4 : i == 9 ? 5 : i == 10 ? 6 : -1
+    }
+    out property <int> bottom-pos: root.bottom-slot(root.selected);
+    out property <int> bottom-scroll: clamp(root.bottom-pos - 1, 0, 3);
+    out property <float> bottom-shift: root.bottom-scroll;
+    animate bottom-shift {duration:180ms;easing:ease-out;}
+    pure function bottom-lens(slot: int) -> Lens {
+        let v: float = slot - root.bottom-shift;
+        let x: float = (root.optics-ready ? 1.45 : 1.56) + v*(root.optics-ready ? 0.93 : 0.932);
+        let y: float = root.optics-ready ? 3.88 : 3.81;
+        let size: float = root.optics-ready ? 0.79 : 0.80;
+        {x:v >= -0.02 && v <= 3.98 ? x : 1.45, y:y, w:v >= -0.02 && v <= 3.98 ? size : 0, h:size}
+    }
+    pure function lens-at(i: int) -> Lens {
+        if root.quick >= 0 { return root.quick-lenses[i]; }
+        let b: int = root.bottom-slot(i);
+        b >= 0 ? root.bottom-lens(b)
+            : root.optics-ready ? root.compact-lenses[i]
+            : root.main-lenses[i]
+    }
+    out property <[Lens]> lenses: [
+        root.lens-at(0), root.lens-at(1), root.lens-at(2), root.lens-at(3),
+        root.lens-at(4), root.lens-at(5), root.lens-at(6), root.lens-at(7),
+        root.lens-at(8), root.lens-at(9), root.lens-at(10), root.lens-at(11),
+        root.lens-at(12), root.lens-at(13), root.lens-at(14), root.lens-at(15)
+    ];
     property <[Lens]> compact-lenses:[
-        {x:3.71,y:0.445,w:0.45,h:0.45}, {x:4.21,y:0.445,w:0.45,h:0.45}, {x:4.71,y:0.445,w:0.45,h:0.45},
+        {x:3.52,y:0.445,w:0.45,h:0.45}, {x:4.22,y:0.445,w:0.45,h:0.45}, {x:4.92,y:0.445,w:0.45,h:0.45},
         {x:1.45,y:1.09,w:1.72,h:1.72}, {x:3.31,y:1.09,w:1.72,h:0.79},
         {x:3.31,y:2.02,w:1.72,h:0.79}, {x:1.45,y:2.95,w:1.72,h:0.79},
         {x:3.31,y:2.95,w:1.72,h:0.79}, {x:1.45,y:3.88,w:0.79,h:0.79},
         {x:2.38,y:3.88,w:0.79,h:0.79}, {x:3.31,y:3.88,w:0.79,h:0.79},
         {x:4.24,y:3.88,w:0.79,h:0.79}, {x:1.45,y:5.18,w:3.58,h:0.56},
-        {x:3.72,y:0.445,w:0.42,h:0.42}, {x:4.17,y:0.445,w:0.42,h:0.42}
+        {x:3.72,y:0.445,w:0.42,h:0.42}, {x:4.17,y:0.445,w:0.42,h:0.42}, {x:0,y:0,w:0,h:0}
     ];
     property <[Lens]> quick-lenses: [
-        {x:0.88,y:1.00,w:4.29,h:0.61}, {x:0.88,y:1.73,w:4.29,h:0.61}, {x:0.88,y:2.47,w:4.29,h:0.61}, {x:0.88,y:3.21,w:4.29,h:0.61}, {x:0.88,y:3.94,w:4.29,h:0.61}, {x:0.88,y:4.67,w:4.29,h:0.61},         {x:0.88,y:5.41,w:4.29,h:0.61},
+        {x:0.88,y:1.00,w:4.29,h:0.61}, {x:0.88,y:1.73,w:4.29,h:0.61}, {x:0.88,y:2.47,w:4.29,h:0.61}, {x:0.88,y:3.21,w:4.29,h:0.61}, {x:0.88,y:3.94,w:4.29,h:0.61}, {x:0.88,y:4.67,w:4.29,h:0.61}, {x:0.88,y:5.41,w:4.29,h:0.61},
         {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0},
-        {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}
+        {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0},
+        {x:0,y:0,w:0,h:0}, {x:0,y:0,w:0,h:0}
     ];
     property <[Lens]> main-lenses:[
-        {x:3.72,y:0.325,w:0.47,h:0.47}, {x:4.22,y:0.325,w:0.47,h:0.47}, {x:4.72,y:0.325,w:0.47,h:0.47},
+        {x:3.52,y:0.325,w:0.47,h:0.47}, {x:4.22,y:0.325,w:0.47,h:0.47}, {x:4.92,y:0.325,w:0.47,h:0.47},
         {x:1.56,y:1.02,w:1.73,h:1.73}, {x:3.425,y:1.02,w:1.73,h:0.80},
         {x:3.425,y:1.95,w:1.73,h:0.80}, {x:1.56,y:2.88,w:1.73,h:0.80},
         {x:3.425,y:2.88,w:1.73,h:0.80}, {x:1.56,y:3.81,w:0.80,h:0.80},
         {x:2.492,y:3.81,w:0.80,h:0.80}, {x:3.424,y:3.81,w:0.80,h:0.80},
         {x:4.356,y:3.81,w:0.80,h:0.80}, {x:1.56,y:5.18,w:3.59,h:0.56},
-        {x:3.73,y:0.325,w:0.44,h:0.44}, {x:4.18,y:0.325,w:0.44,h:0.44}
+        {x:3.73,y:0.325,w:0.44,h:0.44}, {x:4.18,y:0.325,w:0.44,h:0.44}, {x:0,y:0,w:0,h:0}
     ];
     in property <bool> glass-ready;
     out property <float> dock-top: dock.y / max(1px, root.height);
@@ -803,29 +833,30 @@ export component Launcher inherits Window {
         }
     }
     // Transparent weather line immediately to the left of the time capsule.
-    if root.enable-weather && root.weather != "" && root.quick < 0 && root.settings-title == "" && root.setup-page < 0: Rectangle {
-        property <length> weather-right: root.opened > 0
-            ? root.width - root.unit*(root.optics-ready ? 3.87 : 4.0) - root.unit*0.22
-            : root.width - root.unit*root.clock-width - root.unit*0.64;
+    // Visibility mirrors the clock capsule below exactly, and the text uses the
+    // same font size and vertical alignment as the clock text inside it.
+    if root.enable-weather && root.weather != "" && !root.expanded && root.focused-row == 0
+        && root.opened == 0 && root.quick < 0 && root.settings-title == "" && root.setup-page < 0: Rectangle {
+        property <length> weather-right: root.width - root.unit*root.clock-width - root.unit*0.52;
         x:weather-right - self.width;
-        y:root.unit*(root.opened > 0 ? (root.optics-ready ? 0.445 : 0.40) : 0.445);
+        y:root.unit*0.445;
         height:root.unit*root.clock-height;
-        width:max(root.unit*2.4, weather-text.preferred-width + root.unit*0.42);
+        width:max(root.unit*2.4, weather-text.preferred-width + (root.weather-kind >= 0 ? self.height*0.70 : 0px) + root.unit*0.08);
         opacity:0.36 + root.entrance*0.64;
         if root.weather-kind >= 0: WeatherGlyph {
             kind:root.weather-kind;day:root.weather-day;
             x:0px;y:(parent.height - self.height)/2;
-            width:parent.height*0.62;height:self.width;
+            width:parent.height*0.54;height:self.width;
             // Weather sits on the wallpaper, not on the clock capsule, so it stays light
             // even when the capsule switches to a white focused background.
             stroke:#ffffffd9;
         }
         weather-text := Text {
             text:root.weather;
-            x:root.weather-kind >= 0 ? parent.height*0.72 : 0px;
+            x:root.weather-kind >= 0 ? parent.height*0.64 : 0px;
             y:0px;height:parent.height;
             width:parent.width - self.x;
-            font-size:parent.height*0.34;font-weight:500;
+            font-size:parent.height*0.43;font-weight:500;
             color:#ffffffd9;
             vertical-alignment:center;overflow:elide;
         }

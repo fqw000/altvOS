@@ -207,6 +207,7 @@ impl State {
             } else if row.action.starts_with("toggle:")
                 || row.action.starts_with("wall:")
                 || row.action.starts_with("timeout:")
+                || row.action == "inputCommand"
                 || (row.action == "volume" && direction != 0)
             {
                 self.android.preferences(ui);

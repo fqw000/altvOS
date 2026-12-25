@@ -254,6 +254,7 @@ public final class LauncherActivity extends NativeActivity {
                 case 6: return settings().apply(Settings.ACTION_SOUND_SETTINGS, 0);
                 case 13: return settings().apply("mitv:adb", 0);
                 case 14: return settings().apply("mitv:settings", 0);
+                case 15: return settings().apply("mitv:input", 0);
                 case 8: return settings().apply(Settings.ACTION_BLUETOOTH_SETTINGS, 0);
                 case 9: return settings().apply(Settings.ACTION_ACCESSIBILITY_SETTINGS, 0);
                 case 10: return settings().apply(hasParentalControls() ?

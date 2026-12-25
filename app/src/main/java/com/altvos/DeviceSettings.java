@@ -2,6 +2,7 @@ package com.altvos;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -18,9 +19,11 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
+import android.text.InputType;
 import android.text.format.Formatter;
 import android.view.Display;
 import android.view.InputDevice;
+import android.widget.EditText;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -47,6 +50,9 @@ final class DeviceSettings {
     private final ArrayList<Row> rows = new ArrayList<>();
     private static final String VENDOR = "com.slimbox.tv.settings";
     private static final String MITV = "com.xiaomi.mitv.settings";
+    private static final String INPUT_COMMAND = "inputSourceCommand";
+    static final String DEFAULT_INPUT_COMMAND =
+            "am broadcast -a com.xiaomi.mitv.settings.INPUTSOURCE_POPUP -n com.xiaomi.mitv.settings/.SettingsBroadcastReceiver";
     private static final String[] FLAGS = {"shelf", "glass", "zoom", "clock", "youtube"};
 
     DeviceSettings(LauncherActivity host) {
@@ -301,6 +307,7 @@ final class DeviceSettings {
                 toggle("放大磁贴", "zoom");
                 toggle("主屏幕时钟", "clock");
                 toggle("显示天气", "weather");
+                add("输入源调用指令", inputCommand(), "inputCommand");
                 add("来自 Android 个人资料的照片", on(prefs.getBoolean("photo", false)
                         && host.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED), "toggle:photo");
                 system("altvOS 权限", "app:" + host.getPackageName());
@@ -380,16 +387,67 @@ final class DeviceSettings {
         return rows.toArray(new Row[0]);
     }
 
-    private boolean mitv() {
+    private boolean installed(String packageName) {
         try {
-            host.getPackageManager().getPackageInfo(MITV, 0);
+            host.getPackageManager().getPackageInfo(packageName, 0);
             return true;
         } catch (PackageManager.NameNotFoundException absent) { return false; }
+    }
+
+    private boolean mitv() { return installed(MITV); }
+
+    String inputCommand() {
+        return prefs.getString(INPUT_COMMAND, DEFAULT_INPUT_COMMAND);
+    }
+
+    private void toast(String text) {
+        host.runOnUiThread(() -> android.widget.Toast.makeText(host, text, android.widget.Toast.LENGTH_LONG).show());
+    }
+
+    private boolean shell(String command) {
+        try {
+            Process process = Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", command});
+            process.getOutputStream().close();
+            process.getErrorStream().close();
+            process.getInputStream().close();
+            return process.waitFor() == 0;
+        } catch (Exception unavailable) { return false; }
+    }
+
+    private void editInputCommand() {
+        host.runOnUiThread(() -> {
+            if (host.isFinishing() || host.isDestroyed()) return;
+            EditText field = new EditText(host);
+            field.setInputType(InputType.TYPE_CLASS_TEXT);
+            field.setSingleLine(true);
+            field.setText(inputCommand());
+            field.setSelection(field.getText().length());
+            new AlertDialog.Builder(host)
+                    .setTitle("输入源调用指令")
+                    .setMessage("填写 adb shell 命令，用于将输入源按钮适配到当前设备")
+                    .setView(field)
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("保存", (dialog, which) -> {
+                        String value = field.getText().toString().trim();
+                        if (value.isEmpty()) value = DEFAULT_INPUT_COMMAND;
+                        prefs.edit().putString(INPUT_COMMAND, value).apply();
+                    })
+                    .show();
+        });
     }
 
     boolean apply(String action, int direction) {
         try {
             if (action.startsWith("wall:")) return host.walls.apply(action.substring(5), direction);
+            if (action.equals("inputCommand")) { editInputCommand(); return true; }
+            if (action.equals("mitv:input")) return shell(inputCommand());
+            if (action.equals("airReceiver") || action.equals("openDisplay")) {
+                String pkg = action.equals("airReceiver") ? "com.softmedia.receiver" : "com.peetzweg.opendisplay";
+                if (!installed(pkg)) { toast("请安装 " + pkg); return true; }
+                return shell(action.equals("airReceiver")
+                        ? "am start -n com.softmedia.receiver/.app.SettingActivity"
+                        : "am start -n com.peetzweg.opendisplay/app.opendisplay.android.ui.MainActivity");
+            }
             if (action.startsWith("mitv:") && mitv()) {
                 String activity = action.equals("mitv:adb") ? ".entry.SecurityActivity" : ".entry.MainActivity";
                 host.startActivity(new Intent().setClassName(MITV, MITV + activity)
@@ -411,7 +469,7 @@ final class DeviceSettings {
                     if (!granted) host.requestPhoto();
                 } else prefs.edit().putBoolean(key, !prefs.getBoolean(key, true)).apply();
             } else if (action.equals("volume")) {
-                if (direction == 0) host.startActivity(intent(Settings.ACTION_SOUND_SETTINGS));
+                if (direction == 0) return apply(Settings.ACTION_SOUND_SETTINGS, 0);
                 else audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
                         direction > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
             } else if (action.startsWith("timeout:")) {

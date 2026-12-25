@@ -1240,8 +1240,10 @@ fn run(app: AndroidApp) -> Result<(), Box<dyn std::error::Error>> {
                     s.sync_focus(&ui);
                 } else if i == 1 {
                     s.open_settings(&ui);
-                } else if i == 13 || i == 14 {
-                    let action = if i == 13 { "mitv:adb" } else { "mitv:settings" };
+                } else if i == 13 || i == 14 || i == 15 {
+                    let action = if i == 13 { "mitv:adb" }
+                        else if i == 14 { "mitv:settings" }
+                        else { "mitv:input" };
                     let _ = s.android.call(|env, a| {
                         let action = env.new_string(action)?;
                         env.call_method(

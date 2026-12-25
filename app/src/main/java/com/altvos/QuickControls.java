@@ -158,11 +158,17 @@ final class QuickControls {
                     break;
                 case 6:
                     for (Row r : settings.list("media")) if (r.label.equals("音量")) {
-                        add("音量   − / +", r.value, r.action);
+                        // OK opens the MiTV sound settings popup; left/right adjusts volume.
+                        add("音量   − / +", r.value, "volume");
                     }
-                    section("声音设置", id);
-                    for (AudioDeviceInfo d : host.getSystemService(AudioManager.class).getDevices(AudioManager.GET_DEVICES_OUTPUTS))
-                        add("退出", d.getProductName().toString(), "");
+                    // First output device identifies the current audio sink (e.g. MITV4A).
+                    for (AudioDeviceInfo d : host.getSystemService(AudioManager.class).getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                        CharSequence name = d.getProductName();
+                        add("设备名称", name == null ? "" : name.toString(), "");
+                        break;
+                    }
+                    add("airReceiver", "", "airReceiver");
+                    add("OpenDisplay", "", "openDisplay");
                     break;
                 case 7:
                     for (Row r : settings.list("sleep")) menu.add(r);
