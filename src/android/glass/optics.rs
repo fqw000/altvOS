@@ -156,6 +156,8 @@ impl Optics {
             // The clock is hidden while the control sheet is visible.
             if progress > 0. { 0. } else { width },
             if progress > 0. { 0. } else { focus },
+            // Bottom strip scroll moves the lens backgrounds with the icons.
+            ui.get_bottom_shift(),
         );
         // Prepare the poster at rest, never upload it for every trailer frame.
         let stable = scene.frame == 0

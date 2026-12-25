@@ -9,6 +9,7 @@ const HEIGHT: i32 = 640;
 #[derive(PartialEq)]
 struct Layout {
     shift: f32,
+    bottom_shift: f32,
     focus: i32,
     rows: Option<usize>,
 }
@@ -119,6 +120,7 @@ impl Panel {
             } else {
                 0.8 * (1. - ui.get_opened())
             },
+            bottom_shift: ui.get_bottom_shift(),
         };
         let poster = ui.get_has_poster().then(|| ui.get_overlay_poster());
         let capture = self
