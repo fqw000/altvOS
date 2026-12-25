@@ -21,7 +21,7 @@ pub(super) struct Optics {
     sheet: Option<(glow::Texture, [i32; 2])>,
     clock: glow::Texture,
     poster: Option<Image>,
-    last: Option<(Scene, f32, i32, f32, f32)>,
+    last: Option<(Scene, f32, i32, f32, f32, f32)>,
 }
 
 impl Optics {
